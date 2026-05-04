@@ -1,0 +1,2676 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>수리나무 Word Master 수능 2000</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        /* 🌳 수리나무학원 전용 컬러 팔레트 */
+        :root {
+            --main-green: #2F855A;
+            --light-green: #48BB78;
+            --bg-color: #F0FDF4;
+            --text-dark: #2D3748;
+            --box-shadow: 0 10px 30px rgba(47, 133, 90, 0.15);
+        }
+
+        body { font-family: 'Pretendard', 'Malgun Gothic', sans-serif; text-align: center; background-color: var(--bg-color); margin: 0; padding: 20px; color: var(--text-dark); }
+        
+        #app-container { max-width: 480px; margin: 0 auto; background: white; border-radius: 24px; box-shadow: var(--box-shadow); overflow: hidden; padding-bottom: 30px; position: relative;}
+        
+        .app-header { background: linear-gradient(135deg, var(--main-green), var(--light-green)); color: white; padding: 30px 20px; text-align: center; border-bottom-left-radius: 24px; border-bottom-right-radius: 24px; margin-bottom: 25px;}
+        .app-header h1 { margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -1px; text-shadow: 0 2px 4px rgba(0,0,0,0.2); }
+        .app-header p { margin: 8px 0 0 0; font-size: 15px; font-weight: 500; opacity: 0.9; }
+        .logo-icon { font-size: 40px; margin-bottom: 10px; }
+
+        .nav-container { padding: 0 15px; display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-bottom: 25px; }
+        .menu-btn { flex: 1; min-width: 80px; padding: 12px 10px; cursor: pointer; border: none; border-radius: 12px; background-color: #EDF2F7; color: #4A5568; font-weight: bold; font-size: 14px; transition: all 0.3s ease; box-shadow: 0 2px 5px rgba(0,0,0,0.05);}
+        .menu-btn:hover { background-color: #E2E8F0; transform: translateY(-2px); }
+        .menu-btn.active { background-color: var(--main-green); color: white; box-shadow: 0 4px 10px rgba(47, 133, 90, 0.3); }
+        
+        .section { display: none; padding: 0 20px; animation: fadeIn 0.4s; }
+        .section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .play-btn { background: #E6FFFA; border: 2px solid #81E6D9; color: #285E61; padding: 12px 25px; border-radius: 50px; font-weight: bold; font-size: 16px; cursor: pointer; margin-bottom: 15px; transition: 0.2s; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        .play-btn:hover { background: #B2F5EA; transform: scale(1.02); }
+        
+        #test-options { display: grid; gap: 12px; margin-bottom: 15px;}
+        .option-btn { background: white; border: 2px solid #E2E8F0; padding: 16px; border-radius: 15px; font-size: 16px; cursor: pointer; transition: 0.2s; text-align: left; padding-left: 20px; font-weight: bold; color: var(--text-dark);}
+        .option-btn:hover { border-color: var(--light-green); background: var(--bg-color); }
+        .correct-btn { background-color: var(--light-green) !important; color: white !important; border-color: var(--light-green) !important; transform: scale(1.02); }
+        .wrong-btn { background-color: #FC8181 !important; color: white !important; border-color: #FC8181 !important; animation: shake 0.4s; }
+        @keyframes shake { 0% { transform: translateX(0); } 25% { transform: translateX(-5px); } 50% { transform: translateX(5px); } 75% { transform: translateX(-5px); } 100% { transform: translateX(0); } }
+        
+        input[type="number"] { padding: 12px; font-size: 15px; border: 2px solid #E2E8F0; border-radius: 10px; margin-bottom: 5px; transition: 0.3s; outline: none;}
+        input[type="number"]:focus { border-color: var(--light-green); }
+        
+        .setup-section { margin-bottom: 20px; padding: 15px; background: white; border: 1px solid #E2E8F0; border-radius: 15px; box-shadow: 0 2px 10px rgba(0,0,0,0.02); display: flex; align-items: center; justify-content: center; gap: 10px;}
+        .setup-section button { padding: 10px 15px; margin: 0; background-color: var(--text-dark); color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer;}
+        
+        .status-text { font-size: 15px; color: #718096; margin-bottom: 10px; font-weight: 800; background: #EDF2F7; display: inline-block; padding: 5px 15px; border-radius: 20px;}
+        .word-box { font-size: 3rem; font-weight: 900; color: var(--main-green); margin: 20px 0; letter-spacing: -1px; }
+        
+        /* 📖 단어장(리스트) 스타일 */
+        .word-list-item { background: white; border: 2px solid #E2E8F0; border-radius: 12px; padding: 15px; margin-bottom: 10px; text-align: left; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
+        .word-list-en { font-size: 20px; font-weight: 900; color: var(--main-green); }
+        .word-list-ph { font-size: 14px; color: #718096; font-weight: normal; margin-left: 5px; }
+        .word-list-ko { font-size: 16px; color: #E53E3E; font-weight: bold; margin-top: 5px; }
+
+        /* 🔊 단어장 리스트 발음 듣기 버튼 스타일 */
+        .word-title-container { display: flex; justify-content: space-between; align-items: center; }
+        .list-speak-btn { background: #E6FFFA; border: 1px solid #81E6D9; color: #285E61; border-radius: 50%; width: 36px; height: 36px; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        .list-speak-btn:hover { background: #B2F5EA; transform: scale(1.1); }
+
+        /* 📅 학습기록 스타일 */
+        .history-card { background: white; border: 2px solid #E2E8F0; border-radius: 12px; padding: 15px; margin-bottom: 12px; text-align: left; box-shadow: 0 4px 6px rgba(0,0,0,0.02); }
+        .history-date { font-size: 18px; font-weight: 900; color: var(--main-green); margin-bottom: 10px; border-bottom: 2px solid #E2E8F0; padding-bottom: 8px;}
+        .history-stat { font-size: 16px; color: var(--text-dark); margin: 6px 0; font-weight: bold;}
+        .stamp-excellent { color: #E53E3E; font-weight: 900; font-size: 22px; float: right; transform: rotate(-15deg); border: 3px solid #E53E3E; padding: 4px 10px; border-radius: 10px; opacity: 0.9;}
+
+        /* ✏️ 철자쓰기 테스트 스타일 */
+        .spell-score-bar { display: flex; justify-content: center; gap: 20px; background: #F0FFF4; border-radius: 12px; padding: 10px 15px; margin-bottom: 14px; font-size: 14px; font-weight: bold; color: #276749; border: 1px solid #9AE6B4; }
+        .spell-score-bar span { color: var(--main-green); font-size: 16px; }
+        .spell-meaning-box { font-size: 2.2rem; font-weight: 900; color: var(--main-green); margin: 16px 0 8px 0; min-height: 60px; line-height: 1.3; word-break: break-word; }
+        .spell-char-hint { font-size: 14px; color: #718096; margin-bottom: 10px; font-weight: bold; }
+        .spell-hint-btn { background: none; border: 1px dashed #CBD5E0; border-radius: 8px; padding: 5px 14px; font-size: 13px; color: #718096; cursor: pointer; margin-bottom: 12px; transition: 0.2s; }
+        .spell-hint-btn:hover { background: #EDF2F7; }
+        .spell-input-wrap { display: flex; gap: 10px; justify-content: center; align-items: center; margin-bottom: 12px; }
+        .spell-input { flex: 1; max-width: 270px; padding: 14px 16px; font-size: 18px; font-weight: bold; border: 2px solid #E2E8F0; border-radius: 14px; outline: none; text-align: center; transition: 0.2s; letter-spacing: 2px; }
+        .spell-input:focus { border-color: var(--light-green); box-shadow: 0 0 0 3px rgba(72,187,120,0.15); }
+        .spell-input.spell-ok { border-color: var(--light-green); background: #F0FFF4; color: #276749; }
+        .spell-input.spell-fail { border-color: #FC8181; background: #FFF5F5; animation: shake 0.4s; }
+        .spell-submit-btn { padding: 14px 18px; background: var(--main-green); color: white; border: none; border-radius: 14px; font-size: 16px; font-weight: bold; cursor: pointer; transition: 0.2s; box-shadow: 0 4px 10px rgba(47,133,90,0.25); }
+        .spell-submit-btn:active { transform: scale(0.95); }
+        .spell-feedback { font-size: 16px; font-weight: 900; min-height: 26px; margin-bottom: 6px; }
+        .spell-answer-reveal { font-size: 15px; color: #718096; margin-bottom: 12px; min-height: 20px; }
+        .spell-nav { display: flex; gap: 10px; justify-content: center; margin-top: 10px; }
+        .spell-nav-btn { flex: 1; max-width: 140px; padding: 12px; border: none; border-radius: 12px; font-weight: bold; font-size: 15px; cursor: pointer; transition: 0.2s; }
+        .spell-prev-btn { background: #EDF2F7; color: #4A5568; }
+        .spell-next-btn { background: var(--main-green); color: white; box-shadow: 0 4px 10px rgba(47,133,90,0.25); }
+        .spell-nav-btn:active { transform: scale(0.95); }
+        .spell-progress-text { font-size: 15px; color: #718096; margin-bottom: 6px; font-weight: 800; background: #EDF2F7; display: inline-block; padding: 5px 15px; border-radius: 20px; }
+
+        /* 🐉 진화 시스템 UI (테스트용) */
+        .evolution-box { background: white; border-radius: 18px; padding: 15px; margin-bottom: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); border: 2px solid #E2E8F0; position: relative; overflow: hidden;}
+        .evo-content { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center;}
+        .evo-emoji { font-size: 3.5rem; margin-bottom: 5px; transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); display: inline-block;}
+        .evo-text { font-size: 15px; font-weight: 900; color: var(--main-green); margin-bottom: 10px; }
+        .progress-bg { background: #EDF2F7; height: 12px; border-radius: 10px; overflow: hidden; width: 100%; box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);}
+        .progress-bar { background: linear-gradient(90deg, #48BB78, #2F855A, #3182CE); height: 100%; width: 0%; transition: width 0.4s ease-in-out; border-radius: 10px;}
+
+        /* 콤보 애니메이션 */
+        #combo-display { position: absolute; top: 30%; left: 50%; transform: translate(-50%, -50%) scale(0.5); font-size: 3.5rem; font-weight: 900; color: #DD6B20; text-shadow: 0 4px 15px rgba(221, 107, 32, 0.4), 2px 2px 0px #FFF; opacity: 0; pointer-events: none; z-index: 100;}
+        .animate-combo { animation: popCombo 1s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+        @keyframes popCombo { 0% { opacity: 0; transform: translate(-50%, -30%) scale(0.5); } 20% { opacity: 1; transform: translate(-50%, -50%) scale(1.2); } 80% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 100% { opacity: 0; transform: translate(-50%, -60%) scale(0.8); } }
+    </style>
+</head>
+<body>
+
+<div id="app-container">
+    <div id="combo-display"></div> <div class="app-header">
+        <div class="logo-icon">🌳</div>
+        <h1>수리나무 Word Master 수능 2000</h1>
+        <p>수능 필수 어휘 2000개 스마트 암기</p>
+    </div>
+    
+    <div class="nav-container">
+        <button id="nav-wordlist" class="menu-btn active" onclick="showSection('wordlist-section', this)">1. 단어장</button>
+        <button id="nav-wordtest" class="menu-btn" onclick="showSection('wordtest-section', this)">2. 단어테스트</button>
+        <button id="nav-spell" class="menu-btn" onclick="showSection('spell-section', this)">3. 철자</button>
+        <button id="nav-history" class="menu-btn" onclick="showSection('history-section', this); renderHistory();">4. 기록</button>
+    </div>
+
+    <div id="wordlist-section" class="section active">
+        <div class="setup-section">
+            <strong>단어 이동: </strong> 
+            <input type="number" id="listStartNum" value="1" min="1" style="width: 70px; text-align: center;">
+            <button onclick="showWordList()">30개 보기 🚀</button>
+        </div>
+        <p style="font-size: 13px; color: #718096; font-weight:bold; margin-bottom: 15px;">※ 입력한 번호부터 30개의 단어가 표시됩니다. (총 2000개)</p>
+        <div id="word-list-container">
+            </div>
+    </div>
+
+    <div id="wordtest-section" class="section">
+        <div class="setup-section">
+            <strong>문제 이동: </strong> 
+            <input type="number" id="testStartNum" value="1" min="1" style="width: 70px; text-align: center;">
+            <button onclick="jumpToTestWord()">GO 🚀</button>
+        </div>
+
+        <div class="evolution-box">
+            <div class="evo-content">
+                <div class="evo-emoji" id="evo-emoji">🥚</div>
+                <div class="evo-text" id="evo-text">단어 마스터 부화기 (0/10)</div>
+                <div class="progress-bg"><div class="progress-bar" id="evo-bar"></div></div>
+            </div>
+            <p style="font-size: 12px; color: #718096; margin: 8px 0 0 0; font-weight:bold;">※ 정답 10개를 모으면 알이 부화합니다!</p>
+        </div>
+
+        <div class="status-text" id="test-status">문제 1 / 853</div>
+        <div id="test-display" class="word-box">Loading...</div>
+        <button class="play-btn" onclick="speakTestWord()">🔊 원어민 발음 듣기</button>
+        <div id="test-options"></div>
+    </div>
+
+    <div id="spell-section" class="section">
+        <div class="setup-section">
+            <strong>시작 번호: </strong>
+            <input type="number" id="spellStartNum" value="1" min="1" style="width: 70px; text-align: center;">
+            <button onclick="loadSpellTest()">찾기 🔍</button>
+        </div>
+
+        <div class="spell-score-bar">
+            정답 <span id="spell-correct-count">0</span> &nbsp;|&nbsp; 오답 <span id="spell-wrong-count">0</span> &nbsp;|&nbsp; 남은 <span id="spell-remain-count">30</span>
+        </div>
+
+        <div class="spell-progress-text" id="spell-progress">문제 1 / 30</div>
+
+        <div id="spell-meaning" class="spell-meaning-box">단어 뜻이 표시됩니다</div>
+        <div class="spell-char-hint" id="spell-char-hint"></div>
+        <button class="spell-hint-btn" onclick="showSpellHint()">💡 힌트 (첫 글자)</button>
+
+        <div class="spell-input-wrap">
+            <input type="text" class="spell-input" id="spell-input"
+                placeholder="영어 철자를 입력하세요"
+                autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false"
+                onkeydown="if(event.key==='Enter') checkSpell()">
+            <button class="spell-submit-btn" onclick="checkSpell()">확인 ✓</button>
+        </div>
+
+        <div id="spell-feedback" class="spell-feedback"></div>
+        <div id="spell-answer-reveal" class="spell-answer-reveal"></div>
+
+        <div>
+            <button class="play-btn" onclick="speakSpellWord()">🔊 발음 듣기</button>
+        </div>
+
+        <div class="spell-nav">
+            <button class="spell-nav-btn spell-prev-btn" onclick="moveSpell(-1)">◀ 이전</button>
+            <button class="spell-nav-btn spell-next-btn" onclick="moveSpell(1)">다음 ▶</button>
+        </div>
+    </div>
+
+    <div id="history-section" class="section">
+        <h3 style="color: var(--main-green); margin-top:0;">📅 날짜별 학습 기록</h3>
+        <p style="font-size: 13px; color: #718096; margin-bottom: 20px; font-weight:bold;">※ 단어 테스트 정답 개수가 자동 기록됩니다.</p>
+        <div id="history-list"></div>
+    </div>
+</div>
+
+<script>
+    // ==========================================
+    // 0. Audio & Game Effects (SFX / Combo)
+    // ==========================================
+    let audioCtx = null;
+    let comboCount = 0;
+    let localCorrectCount = 0; // 10개 단위 알 부화 카운트
+
+    function initAudioContext() {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function playTone(freq, type, duration, vol=0.1) {
+        if (!audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+    }
+
+    function playCorrectSFX() {
+        playTone(600, 'sine', 0.1);
+        setTimeout(() => playTone(800, 'sine', 0.15), 100);
+    }
+
+    function playWrongSFX() {
+        playTone(300, 'sawtooth', 0.2, 0.15);
+    }
+
+    function playEvolutionSFX() {
+        playTone(400, 'square', 0.1, 0.05);
+        setTimeout(() => playTone(500, 'square', 0.1, 0.05), 150);
+        setTimeout(() => playTone(600, 'square', 0.3, 0.05), 300);
+    }
+
+    function triggerConfetti() {
+        playEvolutionSFX();
+        confetti({ particleCount: 150, spread: 80, origin: { y: 0.6 }, colors: ['#48BB78', '#3182CE', '#D69E2E', '#E53E3E'] });
+    }
+
+    function handleCombo(isCorrect) {
+        if (isCorrect) {
+            comboCount++;
+            if (comboCount >= 2) {
+                const comboEl = document.getElementById('combo-display');
+                comboEl.innerText = `${comboCount} COMBO! 🔥`;
+                comboEl.classList.remove('animate-combo');
+                void comboEl.offsetWidth; // 리플로우 강제 트리거
+                comboEl.classList.add('animate-combo');
+            }
+        } else {
+            comboCount = 0;
+        }
+    }
+
+    function updateEvolutionGauge() {
+        const percent = (localCorrectCount / 10) * 100;
+        document.getElementById('evo-bar').style.width = percent + '%';
+        
+        let emoji = '🥚'; let stageName = '수리나무 알';
+        if (localCorrectCount < 3) { emoji = '🥚'; stageName = '따뜻한 알'; }
+        else if (localCorrectCount < 6) { emoji = '🐣'; stageName = '부화하는 병아리'; }
+        else if (localCorrectCount < 9) { emoji = '🦖'; stageName = '쑥쑥 크는 공룡'; }
+        else if (localCorrectCount === 9) { emoji = '🐲'; stageName = '거의 다 큰 용!'; }
+
+        document.getElementById('evo-emoji').innerText = emoji;
+        document.getElementById('evo-text').innerText = `${stageName} (${localCorrectCount}/10)`;
+
+        if (localCorrectCount >= 10) {
+            document.getElementById('evo-emoji').innerText = '🐉✨';
+            document.getElementById('evo-text').innerText = '마스터 용 부화 완료!!';
+            triggerConfetti();
+            
+            // 1.5초 후 새 알로 리셋
+            setTimeout(() => {
+                localCorrectCount = 0;
+                document.getElementById('evo-bar').style.width = '0%';
+                document.getElementById('evo-emoji').innerText = '🥚';
+                document.getElementById('evo-text').innerText = `새로운 알 (0/10)`;
+            }, 2500);
+        }
+    }
+
+    // --- 1. 단어 데이터 (Word Master 수능 2000) ---
+    const fullText = `1. provide [Day01-01] 공급하다, 준비하다
+2. develop [Day01-02] 개발하다, 발달[발전]하다
+3. service [Day01-03] 서비스, 봉사, 공공 업무
+4. inform [Day01-04] 알리다, 통지하다
+5. relationship [Day01-05] 관계
+6. improve [Day01-06] 향상시키다, 향상하다
+7. individual [Day01-07] 개인; 개인의, 개인적인
+8. require [Day01-08] 필요로 하다, 요구하다
+9. advise [Day01-09] 조언하다, 충고하다
+10. social [Day01-10] 사회의, 사교적인
+11. amount [Day01-11] 총액, 총계, 양; 총계가 ~이 되다
+12. behave [Day01-12] (예의 바르게) 행동하다
+13. employ [Day01-13] 고용하다, (기술,방법 등을) 쓰다
+14. attitude [Day01-14] 태도, 입장
+15. research [Day01-15] 연구; 연구하다, 조사하다
+16. audience [Day01-16] 청중, 관객
+17. volunteer [Day01-17] 자원봉사, 지원자; 지원하다
+18. influence [Day01-18] 영향, 영향을 미치는 것[사람]; 영향을 끼치다
+19. terrible [Day01-19] 끔찍한, 무서운
+20. opportunity [Day01-20] 기회
+21. ability [Day01-21] 능력
+22. expense [Day01-22] 비용, 지출
+23. local [Day01-23] 지방의, 지역의, 장소의
+24. involve [Day01-24] 포함하다, 관련되다, (사건 등에) 말려들게 하다
+25. stress [Day01-25] 스트레스, 강조; 강조하다, 압력을 주다
+26. therefore [Day01-26] 그러므로, 그 결과
+27. positive [Day01-27] 긍정적인, 확신하는
+28. average [Day01-28] 평균; 평균의; 평균 ~이다
+29. ride [Day01-29] (탈것을) 타다; 타기, 타고가기
+30. encourage [Day01-30] 촉구하다, 격려하다
+31. determine [Day01-31] 결정하다, 결심하다
+32. international [Day01-32] 국제의, 국제적인
+33. consume [Day01-33] 소비핟, 먹다[마시다]
+34. impress [Day01-34] 깊은 인상을 주다, 감동시키다
+35. object [Day01-35] 물체, 목표; 반대하다
+36. available [Day01-36] 이용 가능한, 쓸모 있는
+37. contain [Day01-37] 함유하다, 포함하다, 억제하다
+38. recognize [Day01-38] 인지하다, 인정하다
+39. material [Day01-39] 재료, 물질; 물질의
+40. comfort [Day01-40] 편안하게 하다, 위로하다; 편안, 위로
+41. emotion [Day02-41] 감정
+42. amaze [Day02-42] 놀라게 하다
+43. reduce [Day02-43] 줄이다, 낮추다
+44. discover [Day02-44] 발견하다
+45. decide [Day02-45] 결심하다, 결정하다
+46. benefit [Day02-46] 이익; 이익이 되다
+47. affect [Day02-47] 영향을 미치다, ~인 체하다
+48. level [Day02-48] 수준. 수평; 수평의; 평평하게 하다
+49. chemistry [Day02-49] 화학. 교감
+50. immediate [Day02-50] 직접의, 즉각적인
+51. thus [Day02-51] 그러므로, 따라서
+52. proper [Day02-52] 적절한, 알맞은
+53. performance [Day02-53] 공연, 성적, 성과
+54. essence [Day02-54] 본질, 정수
+55. economic [Day02-55] 경제의, 경제학의
+56. cell [Day02-56] 세포, 작은 방, 독방
+57. focus [Day02-57] 초점; 집중하다
+58. issue [Day02-58] 논란거리, 발행, 발행물; 발행하다
+59. participate [Day02-59] 참여하다, 참가하다
+60. demand [Day02-60] 요구하다; 수요
+61. occur [Day02-61] (사건이) 일어나다, 발생하다
+62. complex [Day02-62] 복잡한; 복합체
+63. define [Day02-63] 정의하다, 한계 짓다, 한정하다
+64. proud [Day02-64] 자랑스러워하는, 자만하는
+65. aware [Day02-65] 인지하는, 알고 있는
+66. contact [Day02-66] 접촉; 접촉하다
+67. profession [Day02-67] 직업, 직종
+68. detail [Day02-68] 세부; 상술하다
+69. approach [Day02-69] 접근하다; 접근
+70. career [Day02-70] 직업, 경력
+71. package [Day02-71] 꾸러미, 포장; 포장하다
+72. disappear [Day02-72] 사라지다
+73. novel [Day02-73] (장편)소설; 참신한
+74. secure [Day02-74] 안전한; 안전하게 하다. 확보하다
+75. fashion [Day02-75] 유행, 패션, 방식; 만들어 내다
+76. despite [Day02-76] ~에도 불구하고
+77. background [Day02-77] 배경, 배경 지식, 이유
+78. solution [Day02-78] 해결, 해결책, 용액
+79. generate [Day02-79] 일으키다, 발생시키다
+80. eventually [Day02-80] 결국
+81. decrease [Day03-81] 줄다[감소하다], 줄이다; 감소
+82. recycle [Day03-82] 재활용하다
+83. desire [Day03-83] 욕망, 욕구; 바라다
+84. balance [Day03-84] 균형, 은행 잔고; 균형을 이루다
+85. negative [Day03-85] 부정적인
+86. follow [Day03-86] 따라가다, (규칙을)따르다
+87. account [Day03-87] 은행 계좌, 이야기, 설명; 설명하다
+88. publish [Day03-88] 발표하다, 출판하다
+89. occasion [Day03-89] 경우, 특별한 일
+90. replace [Day03-90] 대체하다
+91. constant [Day03-91] 일정한, 불변의; (수학에서의)상수
+92. expert [Day03-92] 전문가
+93. term [Day03-93] 용어, 기간, 학기
+94. relieve [Day03-94] 경감하다, 안도시키다
+95. describe [Day03-95] 묘사하다, 표현하다
+96. biology [Day03-96] 생물학
+97. due [Day03-97] 만기의, ~하기로 되어 있는
+98. equipment [Day03-98] 장치, 장비
+99. congratulate [Day03-99] 축하하다
+100. birth [Day03-100] 탄생
+101. compose [Day03-101] 구성하다, 작곡하다, 작문하다
+102. genius [Day03-102] 천재, 천재성
+103. reflect [Day03-103] 반영하다, 반사하다, 숙고하다
+104. cause [Day03-104] ~의 원인이 되다, 야기하다; 원인
+105. frequent [Day03-105] 빈번한; (장소, 모임에)자주 가다
+106. factor [Day03-106] 요인, 요소
+107. extreme [Day03-107] 극단의; 극단
+108. tend [Day03-108] (~하는)경향이 있다 (to), 돌보다
+109. politics [Day03-109] 정치, 정치학
+110. insist [Day03-110] 주장하다
+111. extend [Day03-111] 연장하다. 넓히다
+112. lonely [Day03-112] 외로운
+113. habitat [Day03-113] 서식지, 주거지
+114. mental [Day03-114] 정신의
+115. steady [Day03-115] 안정된, 한결같은, 꾸준한
+116. exchange [Day03-116] 교환하다
+117. active [Day03-117] 활동적인, 적극적인
+118. species [Day03-118] (생물 분류상의)종
+119. athletic [Day03-119] 운동의, 운동 경기의
+120. dental [Day03-120] 치아의
+121. delight [Day04-121] 기쁨; 기쁘게 하다
+122. confident [Day04-122] 자신 있는
+123. gradually [Day04-123] 점차, 서서히
+124. shadow [Day04-124] 그림자; 그늘지게 하다
+125. access [Day04-125] 접근, 이용; 접근하다
+126. announce [Day04-126] 발표하다, 알리다
+127. allow [Day04-127] 허락하다, 인정하다
+128. firm [Day04-128] 확고한, 단단한; 회사
+129. vary [Day04-129] 바꾸다, 변하다, 다르다
+130. injure [Day04-130] 상처를 입히다, 손상시키다
+131. permit [Day04-131] 허용[허락]하다
+132. response [Day04-132] 응답, 반응
+133. threat [Day04-133] 위협, 협박
+134. electricity [Day04-134] 전기
+135. disabled [Day04-135] 장애를 가진, 무능력하게 된
+136. lack [Day04-136] 부족; ~이 부족하다
+137. signify [Day04-137] 의미하다, 중요하다
+138. concentrate [Day04-138] 집중하다
+139. emphasize [Day04-139] 강조하다
+140. astronomy [Day04-140] 천문학
+141. flood [Day04-141] 홍수; 범람시키다
+142. fuel [Day04-142] 연료; 연료를 가하다
+143. manufacture [Day04-143] 제조하다; 제조(업), 제품
+144. movement [Day04-144] 움직임, 운동
+145. capable [Day04-145] ~을 할 수 있는, 유능한
+146. combine [Day04-146] 결합시키다, 겸비하다
+147. gene [Day04-147] 유전자
+148. increase [Day04-148] (수량이)증가하다; 증가, 이자
+149. victim [Day04-149] 희생, 희생자
+150. pressure [Day04-150] 압력, 압박; 압력을 가하다
+151. accompany [Day04-151] 동반[동행]하다, 수반하다
+152. frustrate [Day04-152] 좌절시키다
+153. consturct [Day04-153] 건설하다
+154. dwindle [Day04-154] 점점 줄어들다, 저하되다
+155. commerce [Day04-155] 상업, 교역
+156. entertain [Day04-156] 즐겁게 하다
+157. predict [Day04-157] 예언하다, 예측하다
+158. apologize [Day04-158] 사과하다
+159. sight [Day04-159] 시야, 광경, 시력
+160. quantity [Day04-160] 양
+161. conclude [Day05-161] 결론짓다, 끝내다
+162. donate [Day05-162] 기부하다
+163. personality [Day05-163] 개성, 성격, 특색
+164. struggle [Day05-164] 싸우다, 노력하다; 투쟁, 노력
+165. advantage [Day05-165] 유리한 점, 이익
+166. variety [Day05-166] 다양, 다양성
+167. enable [Day05-167] 가능하게 하다
+168. instruction [Day05-168] 지시, 제품 사용 설명서, 가르침
+169. assume [Day05-169] 추정하다, (태도 등을)취하다
+170. attempt [Day05-170] 시도하다, 시도
+171. incredible [Day05-171] 믿을 수 없는, (믿기 어려울 만큼)굉장한
+172. feature [Day05-172] 특징, 특집 기사, 얼굴 생김새; ~을 특징으로 하다
+173. confuse [Day05-173] 혼동하다, 혼란시키다
+174. electronic [Day05-174] 전자의
+175. absorb [Day05-175] 흡수하다, (사람, 마음을) 열중시키다
+176. indicate [Day05-176] 가리키다, 나타내다
+177. analyze [Day05-177] 분석하다
+178. stock [Day05-178] 재고품, 저장, 가축; 저장하다, (물품을) 들여놓다
+179. resident [Day05-179] 거주자
+180. labor [Day05-180] 노동, 산고; 노동하다
+181. remark [Day05-181] 의견을 말하다, ~에 주목하다; 의견, 주목
+182. moral [Day05-182] 도덕적인
+183. embarrassed [Day05-183] 당황한
+184. claim [Day05-184] 주장하다; 요구, 주장
+185. reasonable [Day05-185] 논리적인, 분별력 있는
+186. interrupt [Day05-186] 방해하다, 중단하다
+187. discount [Day05-187] 할인; 할인하다
+188. creature [Day05-188] 생물, 피조물
+189. heal [Day05-189] 치료하다. 낫게 하다
+190. establish [Day05-190] 설립하다, 확립하다, 제정하다
+191. revolution [Day05-191] 혁명, 갑작스런 변화, 회전
+192. criticize [Day05-192] 비난하다
+193. convince [Day05-193] 확신시키다, 납득시키다
+194. efficient [Day05-194] 효율적인, 유능한
+195. stranger [Day05-195] 낯선 사람, 문외한
+196. tide [Day05-196] 조수, 흐름
+197. obtain [Day05-197] 획득하다, 통용되다, 행해지다
+198. assist [Day05-198] 도움을 주다
+199. disaster [Day05-199] 재앙, 재난, 재해
+200. terrific [Day05-200] 굉장한, 훌륭한
+201. specific [Day06-201] 구체적인, 특정한
+202. react [Day06-202] 반응하다, 반작용하다
+203. independent [Day06-203] 독립적인
+204. theory [Day06-204] 이론
+205. qualify [Day06-205] 자격을 얻다
+206. consider [Day06-206] 숙고하다, 고려하다
+207. recall [Day06-207] 상기하다, 철회하다, 회수하다; 상기, 철회
+208. risk [Day06-208] 위험; 위험을 감수하다
+209. treatment [Day06-209] 취급, 대우, 치료(법)
+210. engage [Day06-210] 관여하다, 약속하다, 약혼하다
+211. motivate [Day06-211] 동기를 부여하다
+212. clue [Day06-212] 실마리, 단서
+213. cancer [Day06-213] 암, 악성 종양
+214. elder [Day06-214] 나이가 위인; 연장자
+215. depress [Day06-215] 우울하게 하다, 의기소침(낙담)하게 하다
+216. fascinate [Day06-216] 매료시키다, 마음을 빼앗다
+217. violent [Day06-217] 난폭한, 폭력적인
+218. alarm [Day06-218] 놀람, 경보
+219. edge [Day06-219] 가장자리, 날카로움, 우위
+220. deserve [Day06-220] ~을 받을 만하다(가치가 있다)
+221. route [Day06-221] 길, 통로, 항로
+222. psychology [Day06-222] 심리, 심리학
+223. passion [Day06-223] 열정
+224. import [Day06-224] 수입하다, 의미하다; 수입
+225. purchase [Day06-225] 구매하다; 구매
+226. conscience [Day06-226] 양심
+227. pose [Day06-227] 자세를 취하다, (문제를) 제기하다; 자세
+228. length [Day06-228] 길이
+229. severe [Day06-229] 심한, 엄격한
+230. decade [Day06-230] 10년, 10년간
+231. occupy [Day06-231] (시간, 장소를) 차지하다, 전념하다
+232. acquire [Day06-232] 습득하다
+233. interact [Day06-233] 상호 작용하다
+234. brief [Day06-234] 간단한; 간단한 보고; 간단히 알리다
+235. observe [Day06-235] 관찰하다, ~을 보다, 준수하다
+236. poetry [Day06-236] 시, 운문
+237. salary [Day06-237] 급료, 봉급
+238. grain [Day06-238] 곡물, 낟알
+239. meaningful [Day06-239] 의미 있는, 의미심장한
+240. weed [Day06-240] 잡초; 잡초를 제거하다
+241. survival [Day07-241] 생존
+242. comment [Day07-242] 논평, 주석; 논평하다
+243. leap [Day07-243] 뛰다, 도약하다; 도약
+244. survey [Day07-244] 설문 조사; 조사하다, 둘러보다
+245. typical [Day07-245] 전형적인, 대표적인
+246. mere [Day07-246] 단지 ~에 불과한
+247. mechanic [Day07-247] 기계공
+248. mood [Day07-248] 기분, 분위기
+249. approve [Day07-249] 찬성하다, 승인하다
+250. rural [Day07-250] 시고릐
+251. finance [Day07-251] 재정, 재무, 금융; 자금을 조달하다
+252. seek [Day07-252] 찾다, 추구ㅏ다, 노력하다
+253. operation [Day07-253] 작업, 운영, 수술
+254. crime [Day07-254] 범죄
+255. awful [Day07-255] 끔찍한, 지독한
+256. series [Day07-256] 연속, 시리즈물
+257. exhausted [Day07-257] 고갈된, 기진맥진한
+258. absolute [Day07-258] 완전한, 절대적인
+259. surround [Day07-259] 둘러싸다
+260. display [Day07-260] 전시하다, 나타내다; 전시
+261. policy [Day07-261] 정책, 수단, 방법
+262. mass [Day07-262] 많은 양, 덩어리, ㅈ비단, 대중
+263. committee [Day07-263] (상급 기관에 소속된) 위원회
+264. accurate [Day07-264] 정화간
+265. arrange [Day07-265] 정리하다, 준비하다. 각색하다
+266. facility [Day07-266] 시설, 편의, 재능
+267. consult [Day07-267] 상담하다, 참고하다
+268. refer [Day07-268] 언급하다, 위탁하다
+269. attach [Day07-269] 붙이다, 첨부하다, 소속시키다
+270. recover [Day07-270] 회복하다. 되찾다
+271. reward [Day07-271] 보상; 보답하다
+272. enormous [Day07-272] 엄청난, 거대한
+273. domestic [Day07-273] 국내의, 가정의
+274. wealth [Day07-274] 부, 재산
+275. elementart [Day07-275] 초보의, 기초적인
+276. gap [Day07-276] 격차, 틈
+277. except [Day07-277] ~을 제외하고는; 제외하다
+278. journey [Day07-278] 여행
+279. plain [Day07-279] 평범한, 명백한
+280. downtown [Day07-280] 도심; 도심의; 도심지에
+281. previous [Day08-281] 앞의, 이전의
+282. produce [Day08-282] 생산하다, 제조하다
+283. remain [Day08-283] 여전히 ~이다, 남다
+284. break [Day08-284] 깨다, (기기 등을) 고장 내다
+285. slight [Day08-285] 약간의, 경미한
+286. include [Day08-286] 포함하다
+287. delay [Day08-287] 연기하다, 미루다; 지연
+288. file [Day08-288] 서류철; 파일에 칠하다; (소송 등을) 제기하다
+289. ethic [Day08-289] 윤리
+290. instant [Day08-290] 즉각의, 즉석의; 순간
+291. reveal [Day08-291] 드러내다, 폭로하다
+292. breed [Day08-292] 낳다, 양육하다
+293. leisure [Day08-293] 여가, 자유 시간; 한가한
+294. urban [Day08-294] 도시의
+295. witness [Day08-295] 목격자, 증인; 목격하다
+296. admit [Day08-296] 인정하다, 입장을 허락하다
+297. muscle [Day08-297] 근육, 힘, 강제
+298. device [Day08-298] 장치, 고안, 방책
+299. suppose [Day08-299] 가정하다, 추측
+300. owe [Day08-300] 빚지고 있다, (명예,성공 등을) ~에 돌리다
+301. intend [Day08-301] ~할 작정이다, 의도하다
+302. aspect [Day08-302] 관점, 양상, 면
+303. potential [Day08-303] 잠재적인; 잠재력
+304. award [Day08-304] 수여하다; 상
+305. preserve [Day08-305] 보존하다, 보호하다
+306. spot [Day08-306] 지점, 얼룩; 발견하다, 얼룩지게 하다
+307. underground [Day08-307] 지하의, 비밀의; 지하
+308. consequence [Day08-308] 결과, 중요성
+309. target [Day08-309] 목표, 표적; 목표로 삼다
+310. unless [Day08-310] ~이 아닌 한, 만약 ~이 아니면
+311. accomplish [Day08-311] 이루다, 성취하다
+312. adopt [Day08-312] 채택하다,입양하다
+313. unique [Day08-313] 독특한, 유일한
+314. slip [Day08-314] 미끄러지다, 실수하다; 종이 조각
+315. civilization [Day08-315] 문명
+316. row [Day08-316] 열, 줄; 배를 젓다
+317. horizon [Day08-317] 수평선, 지평선
+318. atmosphere [Day08-318] 대기, 분위기
+319. label [Day08-319] 꼬리표, 상표; 라벨을 붙이다
+320. decorate [Day08-320] 장식하다, ~에게 훈장을 주다
+321. identify [Day09-321] ~임을 확인하다, 식별하다, 동일시하다
+322. standard [Day09-322] 기준, 표준; 기준의, 표준의
+323. scale [Day09-323] 규모, 저울, 비늘
+324. evident [Day09-324] 명백한
+325. seldom [Day09-325] 거의 ~않는
+326. secretary [Day09-326] 비서, 서기관, 장관
+327. basis [Day09-327] 기초, 원리
+328. automatic [Day09-328] 자동적인, 기계적인
+329. region [Day09-329] 지역
+330. rise [Day09-330] 상승; 오르다, 일어나다
+331. addict [Day09-331] 중독시키다; 중독자
+332. disappoint [Day09-332] 실망시키다
+333. artificial [Day09-333] 인공적인, 인조의
+334. possess [Day09-334] 소유하다, ~의 마음을 가로잡다
+335. substance [Day09-335] 물질, 본질, 실체
+336. realistic [Day09-336] 현실적인, 현실주의의
+337. encounter [Day09-337] (우연히) 만나다; 마주침
+338. differ [Day09-338] 다르다, 의견을 달리하다
+339. principle [Day09-339] 원칙, 원리
+340. memorize [Day09-340] 기억하다
+341. physics [Day09-341] 물리학
+342. evaluate [Day09-342] 평가하다
+343. tremendous [Day09-343] 굉장한, 무시무시한
+344. application [Day09-344] 적용, 신청
+345. vote [Day09-345] 투표; 투표하다
+346. spread [Day09-346] 퍼짐, 확산; 퍼지다, 펼치다
+347. impact [Day09-347] 충격, 영향; 충격(영향)을 주다
+348. cooperate [Day09-348] 협력하다
+349. emit [Day09-349] (빛, 열, 소리 등을) 방출하다
+350. request [Day09-350] 요청; 요청하다
+351. guarantee [Day09-351] 보증하다; 보증
+352. resist [Day09-352] 저항하다
+353. fulfill [Day09-353] 달성하다, 이행하다, 실현하다
+354. stink [Day09-354] 역겹다, 악취를 풍기다; 악취
+355. grant [Day09-355] 승인하다, 수여하다
+356. rely [Day09-356] 의지하다, 믿다
+357. permanent [Day09-357] 영원한, 영구적인
+358. emergency [Day09-358] 비상 사태
+359. rid [Day09-359] 제거하다
+360. theme [Day09-360] 주제, 화제, 논제
+361. hesitate [Day10-361] 주저하다, 망설이다
+362. location [Day10-362] 장소, 위치
+363. restrict [Day10-363] 제한하다, 한정하다
+364. organism [Day10-364] 유기체, 생물, 생명체
+365. resolve [Day10-365] 결심하다, 해결하다, 분해하다
+366. offer [Day10-366] 제공하다, 제안하다
+367. distribute [Day10-367] 분배하다, 분포시키다
+368. rainforest [Day10-368] (열대) 우림
+369. circumstance [Day10-369] 상황, 환경
+370. interpret [Day10-370] 해석하다, 통역하다
+371. suitable [Day10-371] 적절한, 적합한
+372. curve [Day10-372] 곡선(길), 속임수
+373. annoy [Day10-373] 괴롭히다, 귀찮게 하다
+374. frighten [Day10-374] 겁먹게 하다
+375. estimate [Day10-375] 견적, 평가; 평가하다
+376. refuse [Day10-376] 거절하다
+377. adventure [Day10-377] 모험; 위험에 빠뜨리다
+378. entrance [Day10-378] 입장, 입구, 입학
+379. persuade [Day10-379] 설득하다
+380. perceive [Day10-380] 인지하다, 인식하다
+381. recite [Day10-381] 암송하다
+382. gather [Day10-382] 모으다
+383. cabin [Day10-383] 오두막집, 객실, 선실
+384. gear [Day10-384] 장비, 기어: 맞게 조정하다
+385. ray [Day10-385] 광선
+386. release [Day10-386] 놓아주다, 방출하다, 발표하다: 석방, 발표
+387. rank [Day10-387] 등급, 지위; 매기다, (등급을) 차지하다
+388. symphony [Day10-388] 교향곡, (소리의) 조화
+389. envy [Day10-389] 부러움; 부러워하다
+390. corporate [Day10-390] 회사의, 법인의
+391. alternative [Day10-391] 대안; 대안의
+392. retire [Day10-392] 은퇴하다
+393. appeal [Day10-393] 호소하다, 항의하다, 관심을 끌다; 호소, 항의
+394. identical [Day10-394] 동일한, 일란성의
+395. investment [Day10-395] 투자
+396. autograph [Day10-396] 서명; 서명하다
+397. slave [Day10-397] 노예
+398. harm [Day10-398] 손해, 손상; 해치다
+399. authority [Day10-399] 권위, 당국
+400. innocence [Day10-400] 결백, 무죄, 순진
+401. receive [Day11-401] 받다
+402. infant [Day11-402] 유아; 유아의, 미발달의
+403. calculate [Day11-403] 계산하다
+404. charity [Day11-404] 자비, 자선단체, 구호물자
+405. accept [Day11-405] 받아들이다, (설명, 학설 등을) 인정하다
+406. depend [Day11-406] 의지하다
+407. whereas [Day11-407] ~인 반면에
+408. broad [Day11-408] 넓은, 광범위한, (빛 등이) 가득한
+409. treat [Day11-409] 여기다, 대우하다, 처리하다, 치료하다
+410. ignorant [Day11-410] 무식한, 모르는
+411. pure [Day11-411] 순수한
+412. extinct [Day11-412] 멸종된, 꺼진
+413. household [Day11-413] 가정; 가정[가족]의
+414. refund [Day11-414] 반환, 환불; 환불하다
+415. continue [Day11-415] 계속하다
+416. institute [Day11-416] 연구소, 협회; 설립하다, 제정하다
+417. lately [Day11-417] 최근에
+418. ashamed [Day11-418] 부끄러워하는
+419. dense [Day11-419] 조밀한, 밀집한
+420. rescue [Day11-420] 구조하다; 구조
+421. detination [Day11-421] 목적지
+422. expand [Day11-422] 확장하다
+423. compete [Day11-423] 경쟁하다
+424. evolution [Day11-424] 진화
+425. hire [Day11-425] 고용하다
+426. genuine [Day11-426] 진짜의, 성실한
+427. status [Day11-427] 상태, 지위, 현상
+428. military [Day11-428] 군대의; 군대
+429. logic [Day11-429] 논리, 논리학
+430. gravity [Day11-430] 중력
+431. isolate [Day11-431] 고립시키다
+432. commit [Day11-432] (죄를) 저지르다, 전념[충실]하다, 맡기다
+433. sum [Day11-433] 총합, 합계
+434. conserve [Day11-434] 보존하다
+435. concept [Day11-435] 개념
+436. swing [Day11-436] 흔들(리)다, 진동하다; 그네
+437. sensible [Day11-437] 분별있는, 현명한
+438. marriage [Day11-438] 결혼, 혼인
+439. reproduce [Day11-439] 재생하다, 복제하다, 번식하다
+440. tone [Day11-440] 어조(語調), 말투, 음, 색조
+441. cancel [Day12-441] 취소하다
+442. return [Day12-442] 돌아오다, 돌려주다; 귀환, 반납, 수익
+443. invitation [Day12-443] 초대, 초대장
+444. precise [Day12-444] 정확한
+445. formal [Day12-445] 공식적인, 정식의
+446. apparent [Day12-446] 분명한, 명백한
+447. departure [Day12-447] 출발
+448. visual [Day12-448] 시각의
+449. current [Day12-449] 현재의; 해류, 흐름
+450. agriculture [Day12-450] 농업
+451. leak [Day12-451] 새는 구멍; 새다, 누설하다
+452. portion [Day12-452] 일부, 부분; 분할하다
+453. trend [Day12-453] 추세, 경향
+454. particle [Day12-454] 입자, 극소량
+455. rite [Day12-455] (종교적) 의식, 의례
+456. distinct [Day12-456] 별개의, 뚜렷한
+457. component [Day12-457] 구성 요소; 구성하는
+458. poverty [Day12-458] 빈곤, 가난
+459. sculpture [Day12-459] 조각; 조각하다
+460. descend [Day12-460] 내려오다, 물려주다
+461. universal [Day12-461] 보편적인, 우주의
+462. surface [Day12-462] 표면, 수면, 지면
+463. eager [Day12-463] 갈망하는
+464. legal [Day12-464] 법률의, 합법의
+465. annual [Day12-465] 연례의, 1년의, 1년간의
+466. trap [Day12-466] 함정, 덫을 놓다, 막다
+467. demonstrate [Day12-467] 논증하다, 설명하다, 시위하다, 보여 주다
+468. companion [Day12-468] 동료, 동반자
+469. democracy [Day12-469] 민주주의, 민주주의 국가
+470. mature [Day12-470] 성숙한, 익은, 지불 만기의; 성숙해지다
+471. brilliant [Day12-471] 훌륭한, 명석한
+472. faith [Day12-472] 신념, 믿음
+473. aim [Day12-473] 겨냥하다; 조준
+474. spare [Day12-474] 여분의, 검소한; 용서하다, 남겨주다
+475. transfer [Day12-475] 이동하다, 옮기다, 갈아타다
+476. oppose [Day12-476] 반대하다
+477. desperate [Day12-477] 필사적인, 절망적인
+478. remote [Day12-478] 멀리 떨어진, 희박한, 드문
+479. offend [Day12-479] 기분을 상하게 하다, (범죄를) 저지르다
+480. awake [Day12-480] 깨어 있는; 깨우다, 깨다
+481. option [Day13-481] 선택, 선택권
+482. insight [Day13-482] 통찰력
+483. achieve [Day13-483] (목적을) 달성하다, (명성을) 얻다
+484. civil [Day13-484] 시민의, 민간의
+485. pause [Day13-485] 중단; 중단하다, 잠시 멈추다
+486. prove [Day13-486] 입증하다, (~임이) 판명되다
+487. lecture [Day13-487] 강의; 강의를 하다
+488. minor [Day13-488] 사소한, 소수의; 미성년자, 부전공; 부전공하다
+489. duty [Day13-489] 의무, 관세
+490. vigor [Day13-490] 활력
+491. organize [Day13-491] 조직하다, 구성하다, 정리하다
+492. chief [Day13-492] 주요한, 우두머리의; 우두머리
+493. complicated [Day13-493] 복잡한
+494. digest [Day13-494] 소화하다, (완전히) 이해하다; 요약
+495. shortage [Day13-495] 부족, 결함
+496. laboratory [Day13-496] 실험실; 실험(실)의
+497. arrive [Day13-497] 도착하다
+498. generous [Day13-498] 관대한, 넉넉한
+499. laundry [Day13-499] 세탁물
+500. transform [Day13-500] 변형시키다, 변환하다
+501. discipline [Day13-501] 훈련, 규율, 징계; 훈련(단련)하다, 징계하다
+502. forbid [Day13-502] 금지하다
+503. ultimate [Day13-503] 궁극적인, 최후의
+504. thrive [Day13-504] 번영하다, 발전되다, 잘 되다
+505. conversation [Day13-505] 대화, 회담, 좌담
+506. bet [Day13-506] 돈을 걸다, 내기를 하다, (~이) 틀림없다; 내기
+507. royal [Day13-507] 왕족의, 왕의
+508. ruin [Day13-508] 파멸, 파산; 망치다, 파멸[파산]시키다
+509. worship [Day13-509] 예배하다, 숭배하다; 예배, 숭배
+510. evil [Day13-510] 사악한; 악
+511. scarce [Day13-511] 부족한, 드문
+512. afterward [Day13-512] 나중에, 그 후에
+513. client [Day13-513] 고객, (변호사 등의) 의뢰인
+514. insure [Day13-514] 보험을 계약하다, 안전하게 하다
+515. fancy [Day13-515] 공상, (일시적인) 기호; 공상하다; 화려한
+516. surgery [Day13-516] 외과 수술
+517. assign [Day13-517] 할당하다, 지정하다
+518. regulate [Day13-518] 규제하다, 조절하다
+519. shelf [Day13-519] 선반
+520. utility [Day13-520] 유용(성), (수도, 가스 등의) 공익사업
+521. necessity [Day14-521] 필수, 필수품, 필요
+522. yield [Day14-522] 생산하다, 양도하다, 굴복하다; 수확(물)
+523. decline [Day14-523] 감소, 쇠퇴; 감소하다, 쇠퇴하다, (정중히) 거절하다
+524. coincidence [Day14-524] 우연의 일치, 동시에 일어난 사건
+525. aside [Day14-525] 한쪽으로, 제쳐 두고
+526. contemporary [Day14-526] 동시대의, 현대의
+527. bless [Day14-527] 축복하다, 감사하다
+528. explain [Day14-528] 설명하다
+529. prior [Day14-529] 이전의, 우선하는
+530. tolerate [Day14-530] 참다, 용인하다
+531. measure [Day14-531] 측정하다; 측정, 수단
+532. abstract [Day14-532] 추상적인; 추상, 개요
+533. cottage [Day14-533] 오두막집
+534. correct [Day14-534] 올바른, 정확한;
+535. confirm [Day14-535] 입증[확인]하다, (결심을)굳게 하다
+536. imitate [Day14-536] 모방하다
+537. prey [Day14-537] 먹이. 희생자
+538. defeat [Day14-538] 패배시키다; 패배
+539. illustrate [Day14-539] 설명하다, 예증하다, 삽화를 넣다
+540. fuse [Day14-540] 퓨즈, 도화선; 융합하다
+541. pupil [Day14-541] 학생, 눈동자
+542. intellect [Day14-542] 지성
+543. spice [Day14-543] 향신료, 양념
+544. tempt [Day14-544] 유혹하다, (관심을)끌다
+545. inspire [Day14-545] 영감을 주다, 고무시키다, 격려하다
+546. dine [Day14-546] 만찬을 대접하다, 식사시키다
+547. literally [Day14-547] 문자 그대로
+548. appropriate [Day14-548] 적절한
+549. resort [Day14-549] 휴양지, 의지; 의지하다, 자주 가다
+550. grab [Day14-550] 움켜쥐다; 움켜쥠
+551. propose [Day14-551] 제안하다, 청혼하다
+552. wreck [Day14-552] 난파선, 사고; 난파시키다
+553. document [Day14-553] 문서, 서류; 기록하다
+554. suspect [Day14-554] 의심하다; 용의자
+555. alien [Day14-555] 외국인, 외계인; 외국의. 이질적인
+556. prohibit [Day14-556] 금지하다
+557. install [Day14-557] 설치하다
+558. triumph [Day14-558] 승리; 승리하다
+559. scholarship [Day14-559] 학문, 장학금
+560. execute [Day14-560] 실행하다, 처형하다
+561. ensure [Day15-561] 확실하게 하다, 보증하다
+562. receipt [Day15-562] 영수증
+563. defect [Day15-563] 결점; (국가, 당)등을 버리다
+564. trait [Day15-564] 특성, 특징
+565. modest [Day15-565] 겸손한, 알맞은
+566. virtual [Day15-566] 가상의, 사실상의
+567. compare [Day15-567] 비교하다
+568. address [Day15-568] 연설하다; 연설, 인사말
+569. inner [Day15-569] 내부의
+570. contrary [Day15-570] 반대의, 불리한; 반대의 것
+571. split [Day15-571] 찢다, (세로로)쪼개다; 틈, 분열
+572. supervise [Day15-572] 감독하다, 관리하다, 통제하다
+573. inhabit [Day15-573] 살다, 거주하다
+574. appear [Day15-574] 나타나다
+575. commute [Day15-575] 통근; 통근하다
+576. earthquake [Day15-576] 지진, (사회, 정치적)대변동
+577. enroll [Day15-577] 입학하다, 등록하다
+578. debate [Day15-578] 토론; 토론하다
+579. abandon [Day15-579] 버리다, 포기하다
+580. conquer [Day15-580] 정복하다, 극복하다
+581. nevertheless [Day15-581] 그럼에도 불구하고
+582. seal [Day15-582] 도장, 봉인, 바다표범; 봉인하다
+583. greed [Day15-583] 탐욕
+584. contract [Day15-584] 계약하다, 수축하다; 계약서
+585. nutrition [Day15-585] 영양
+586. retail [Day15-586] 소매; 소매하다
+587. prejudice [Day15-587] 편견, 선입관
+588. register [Day15-588] 등록하다. 기재하다; 등록
+589. agency [Day15-589] 대리점
+590. nurture [Day15-590] 양육하다, 교육하다; 양육, 교육
+591. priest [Day15-591] 성직자
+592. elegant [Day15-592] 고상한, 우아한
+593. impose [Day15-593] 부과하다, 강요하다
+594. arise [Day15-594] 발생하다, 생겨나다
+595. modify [Day15-595] 변형하다, 수정하다
+596. masterpiece [Day15-596] 명작, 대작
+597. harsh [Day15-597] 거친, 가혹한
+598. drought [Day15-598] 가뭄
+599. criteria [Day15-599] 기준, 표준
+600. extraordinary [Day15-600] 비범한, 놀라운
+601. general [Day16-601] 일반적인; 대장
+602. spill [Day16-602] 엎지르다, 흘리다; 엎질러짐, 유출
+603. usual [Day16-603] 보통의, 통상의
+604. routine [Day16-604] 일상적인 일, 일과; 일상적인
+605. eliminate [Day16-605] 제거하다, 삭제하다
+606. deny [Day16-606] 부인하다, 거절하다
+607. scream [Day16-607] 절규하다, 비명 지르다, 소리치다; 비명, 절규
+608. sensitive [Day16-608] 민감한, 예민한, 세심한
+609. swallow [Day16-609] 삼키다; 삼킴, 제비
+610. glare [Day16-610] 빛나다, 노려보다; 눈부신 빛, 노려봄
+611. traguc [Day16-611] 비극의, 비참한
+612. deprive [Day16-612] 박탈하다
+613. conscious [Day16-613] 의식하고 있는, 의도적인
+614. interfere [Day16-614] 방해하다, 간섭하다
+615. temporary [Day16-615] 일시적인, 임시의
+616. council [Day16-616] 협의회, 회의
+617. adolescnet [Day16-617] 청소년; 청소년기의
+618. associate [Day16-618] 연관짓다, 교제하다; 동료
+619. arctic [Day16-619] 북극의
+620. capture [Day16-620] 붙잡다, 포획하다; 포획
+621. dilute [Day16-621] 묽은; 희석시키다
+622. figure [Day16-622] 생각[판단]하다, 계산하다; 수치, 계산, 형체
+623. dim [Day16-623] 흐릿한, 어두운; (불빛이)흐려지다
+624. warehouse [Day16-624] 창고
+625. crew [Day16-625] 승무원
+626. barrier [Day16-626] 장벽, 장애물
+627. tradition [Day16-627] 전통, 관습
+628. pedestrian [Day16-628] 보행자; 보행자의
+629. glance [Day16-629] 흘끗 보다; 흘끗 봄
+630. irritate [Day16-630] 짜증나게 하다, 화나게 하다
+631. cruel [Day16-631] 잔인한, 고통을 주는
+632. fold [Day16-632] 접다, 포개다; 주름, (동물의)우리
+633. trial [Day16-633] 재판, 실험, 시도
+634. tribe [Day16-634] 부족, 종족
+635. profound [Day16-635] 깊은, 심오한
+636. distinguish [Day16-636] 구별하다, 식별하다
+637. errand [Day16-637] 심부름, 잡일
+638. welfare [Day16-638] 복지
+639. statement [Day16-639] 진술, 성명서
+640. prevail [Day16-640] 우세하다, 만연하다
+641. widespread [Day17-641] 널리 퍼진
+642. result [Day17-642] 결과; (결과로서)생기다
+643. fade [Day17-643] 사라지다, 희미해지다
+644. progress [Day17-644] 진보하다, 전진하다; 진전, 진보
+645. weapon [Day17-645] 무기, 병기
+646. drastic [Day17-646] 격렬한, 과감한
+647. reinforcement [Day17-647] 강화, 보강
+648. wonder [Day17-648] 궁금해하다, 놀라다; 경탄, 경이
+649. pile [Day17-649] 쌓아 올린 더미, 많은 양; 쌓아 올리다
+650. protect [Day17-650] 보호하다
+651. infection [Day17-651] 감염, 전염(병)
+652. stiffen [Day17-652] 굳어지다
+653. endanger [Day17-653] 위험에 빠뜨리다
+654. adust [Day17-654] 조절하다, 조정하다
+655. peer [Day17-655] 동료, 또래
+656. renew [Day17-656] 새롭게 하다, 갱신하다
+657. germ [Day17-657] 미생물, 세균
+658. atom [Day17-658] 원자
+659. realize [Day17-659] 깨닫다, 실현하다
+660. enrich [Day17-660] 풍성하게 하다, 부유하게 하다
+661. noble [Day17-661] 귀족의, 고결한
+662. repair [Day17-662] 수선[수리]하다, 회복하다; 수선[수리]
+663. candidate [Day17-663] 후보자
+664. ideal [Day17-664] 이상적인; 이상
+665. crop [Day17-665] 작물, 수확
+666. ethnic [Day17-666] 인종의, 민족의
+667. foretell [Day17-667] 예언하다, 예고하다
+668. wholesale [Day17-668] 도매; 도매의
+669. debt [Day17-669] 빚, 부채
+670. representative [Day17-670] 대표, 국회의원; 대표하는
+671. shift [Day17-671] 변화, 이동, 교대; 바꾸다, 이동하다
+672. excess [Day17-672] 초과, 초과량, 과도함; 초과한, 여분의
+673. strict [Day17-673] 엄한, 엄격한
+674. appliance [Day17-674] 기구, 장치
+675. furthermore [Day17-675] 게다가, 더욱이
+676. command [Day17-676] 명령, 지배력; 명령하다, 지휘하다
+677. ecosystem [Day17-677] 생태계
+678. fame [Day17-678] 명성
+679. oral [Day17-679] 구두의, 구술의
+680. drift [Day17-680] 표류; 표류하다
+681. avoid [Day18-681] 피하다
+682. outstanding [Day18-682] 뛰어난, 두드러진, 미해결의
+683. mislead [Day18-683] 잘못 인도하다, 오해하게 하다
+684. dedicate [Day18-684] 헌납하다, 바치다
+685. initial [Day18-685] 처음의, 초기의; 머리글자
+686. sink [Day18-686] 가라앉다
+687. entire [Day18-687] 전체의, 완전한; 전부, 전체
+688. confront [Day18-688] 직면하다
+689. beard [Day18-689] 턱수염
+690. haste [Day18-690] 급함, 서두름
+691. crush [Day18-691] 으깨다, 밀어 넣다
+692. destiny [Day18-692] 운명
+693. hardship [Day18-693] 고난, 어려움
+694. escape [Day18-694] 탈출하다, 벗어나다; 탈출, 도망
+695. valid [Day18-695] 타당한, 유효한
+696. dispose [Day18-696] 배치하다, 처리하다, 경향을 갖게 하다
+697. exist [Day18-697] 존재하다, 살아가다
+698. optimal [Day18-698] 최상의, 최적의
+699. hydrogen [Day18-699] 수소
+700. perspective [Day18-700] 관점, 견해, 원근법, 전망
+701. thread [Day18-701] 실; 실을 꿰다
+702. dynasty [Day18-702] 왕조, 왕가
+703. scatter [Day18-703] 흩뿌리다, 분산시키다
+704. gamble [Day18-704] 도박하다, 모험하다; 도박, 모험
+705. temper [Day18-705] 성질, 기질; 완화시키다
+706. undoubtedly [Day18-706] 의심할 여지없이, 확실히
+707. raft [Day18-707] 뗏목, 고무보트
+708. minimal [Day18-708] 최소의, 아주 적은
+709. soak [Day18-709] 적시다, 젖다, 흡수하다
+710. craft [Day18-710] (수)공예, 기술, 서박, 비행기
+711. cease [Day18-711] 그만두다, 중지하다
+712. review [Day18-712] 재검토, 논평; 재검토하다
+713. ceiling [Day18-713] 천장, 상한선
+714. unify [Day18-714] 통합하다, 통일하다
+715. combat [Day18-715] 싸우다; 전투
+716. bump [Day18-716] 부딪치다; 충돌, 혹
+717. primary [Day18-717] 주요한, 최초(초기)의
+718. genre [Day18-718] 장르, 유형, 형식
+719. erase [Day18-719] 지우다, 없애다
+720. doom [Day18-720] ~할 운명이다; 운명, 비운, 파멸
+721. vital [Day19-721] 필수적인, 중요한, 생명 유지와 관련된
+722. incident [Day19-722] 일어난 일, 사건; 일어나기 쉬운
+723. session [Day19-723] 시간, 기간, 회의, (대학의) 학기
+724. obvious [Day19-724] 명백한, 분명한
+725. moderate [Day19-725] 온건한, 적당한
+726. budget [Day19-726] 얘산, 예산안
+727. graze [Day19-727] 풀을 뜯다, 방목하다
+728. fragile [Day19-728] 부서지기 쉬운
+729. myth [Day19-729] 신화, 사회적 통념
+730. fur [Day19-730] 부드러운 털, 모피
+731. indifferent [Day19-731] 무관심한
+732. strain [Day19-732] 긴장시키다, 잡아당기다; 긴장, 압박
+733. ingredient [Day19-733] 재료, 성분
+734. dismiss [Day19-734] 해고하다, 해산시키다, 묵살하다
+735. geomotry [Day19-735] 기하학
+736. glacier [Day19-736] 빙하
+737. urge [Day19-737] 촉구하다, 강요하다
+738. celebrity [Day19-738] 명성, 유명 인사
+739. antique [Day19-739] 옛날의, 고대의 고풍의; 골동품
+740. profit [Day19-740] 이익, 이윤; 이익을 얻다
+741. sphere [Day19-741] 구체, 구
+742. inherit [Day19-742] 상속하다, (유전으로) 물려받다
+743. disgrace [Day19-743] 불명예, 수치
+744. crawl [Day19-744] 기어가다, 서행하다; 기어가기, 서행
+745. scratch [Day19-745] 긁다, 할퀴다; 긁힌 자국, 찰과상
+746. diabetes [Day19-746] 당뇨병
+747. congestion [Day19-747] 밀집, 혼잡
+748. constitute [Day19-748] 구성하다, 제정하다, 설립하다
+749. flow [Day19-749] 흐르다; 흐름
+750. investigate [Day19-750] 조사하다, 수사하다
+751. barter [Day19-751] 물물 교환하다; 물물 교환, 교역품
+752. circular [Day19-752] 원의, 수놘의
+753. chilly [Day19-753] 쌀쌀한, 냉담한
+754. ancestor [Day19-754] 조상, 선조
+755. fierce [Day19-755] 사나운, 맹렬한
+756. vague [Day19-756] 막연한, 모호한, 흐릿한
+757. rough [Day19-757] 거친, 난폭한, 대강의
+758. content [Day19-758] 만족하는; 내용(물), 목차
+759. obstacle [Day19-759] 장애물, 방해가 되는 것
+760. editorial [Day19-760] 사설, 논설; 편집자의
+761. abolish [Day20-761] 폐지하다
+762. assure [Day20-762] 보증하다, 확실하게 하다
+763. form [Day20-763] 형태, 종류; 형성하다
+764. gender [Day20-764] 성, 성별
+765. innovation [Day20-765] 혁신
+766. opponent [Day20-766] 반대자, 상대; 반대하는
+767. present [Day20-767] 현재의; 현재, 선물; 제출하다, 나타내다
+768. fertile [Day20-768] 비옥한, 기름진
+769. emperor [Day20-769] 황제
+770. dwell [Day20-770] 살다, 거주하다
+771. chore [Day20-771] 집안일, 허드렛일
+772. rehearsal [Day20-772] 리허설, 예행연습
+773. fossil [Day20-773] 화석
+774. glitter [Day20-774] 반짝이다; 반짝임
+775. carve [Day20-775] 조각하다, 새기다
+776. decay [Day20-776] 부패하다, 쇠퇴하다; 부패, 쇠퇴
+777. protein [Day20-777] 단백질
+778. backward [Day20-778] 후방에, 뒤쪽으로, 거꾸로
+779. translate [Day20-779] 번역하다, 옮기다
+780. refresh [Day20-780] 상쾌하게 하다, 새롭게 하다
+781. tissue [Day20-781] (생물의 근육, 신경 등의) 조직
+782. lord [Day20-782] 군주
+783. substitute [Day20-783] 대리자, 대체물; 대체하다
+784. scan [Day20-784] 정밀 검사하다, 유심히 쳐다보다
+785. pottery [Day20-785] 도자기, 도예
+786. layer [Day20-786] 층, 겹
+787. property [Day20-787] 재산, 소유물, 부동산
+788. justify [Day20-788] 정당화하다
+789. polish [Day20-789] 닦다, 윤을 내다, (문장 등을) 다듬다
+790. flavor [Day20-790] 맛; 맛을 내다
+791. imprint [Day20-791] (도장 등을) 찍다, 감명시키다; 찍은 자국
+792. heritage [Day20-792] 유산, 세습 재산
+793. strive [Day20-793] 노력하다, 애쓰다, 투쟁하다
+794. radiant [Day20-794] 빛나는, 아주 밝은
+795. exclaim [Day20-795] (감탄하며) 외치다
+796. asset [Day20-796] 자산, 재산
+797. portray [Day20-797] 묘사하다, 설명하다, 초상ㅇㄹ 그리다
+798. administer [Day20-798] 관리(운영)하다, 지뱅하다, 주다
+799. wage [Day20-799] 급료
+800. subscribe [Day20-800] 정기 구독하다
+801. merit [Day21-801] 장점, 공로; ~을 받을 만하다
+802. launch [Day21-802] (로켓 등을) 발사하다, (새로운 일을) 시작하다; 발사, 개시
+803. conference [Day21-803] 회담, 회의
+804. accuse [Day21-804] 고발하다, 비난하다
+805. enhance [Day21-805] 향상시키다
+806. intimate [Day21-806] 친밀한
+807. reception [Day21-807] 환영회, 접수
+808. overwhelm [Day21-808] 압도하다, 당황하게 하다
+809. apply [Day21-809] 적용하다
+810. majesty [Day21-810] 위엄, 장엄, 왕
+811. shrug [Day21-811] (어깨를) 으쓱하다
+812. vicious [Day21-812] 사악한, 악의 있는
+813. cherish [Day21-813] 소중히 하다
+814. eternal [Day21-814] 영원한
+815. shrink [Day21-815] 축소하다, 수축하다
+816. colleague [Day21-816] 동료
+817. transmit [Day21-817] 전달하다
+818. discard [Day21-818] 버리다, 처분하다
+819. copper [Day21-819] 구리; 구리의, 구릿빛의
+820. orbit [Day21-820] 궤도; 궤도를 그리며 돌다
+821. famine [Day21-821] 굶주림, 기아
+822. pill [Day21-822] 알약
+823. immune [Day21-823] 면역성의, 면제된
+824. raw [Day21-824] 날것의, 가공하지 않은
+825. superior [Day21-825] 우월한; 상사
+826. string [Day21-826] 끈, 줄, 일련
+827. cope [Day21-827] 대처하다, 잘 처리하다
+828. loan [Day21-828] 대출, 대출금; 대출하다
+829. obedient [Day21-829] 순종하는, 유수난
+830. procedure [Day21-830] 절차, 과정
+831. bond [Day21-831] 결속, 속박, 계약, 채권
+832. angle [Day21-832] 각도, 모서리
+833. subtle [Day21-833] 미묘한, 교묘한
+834. depict [Day21-834] 묘사하다,그리다
+835. raical [Day21-835] 과격한, 급진적인, 근본적인; 급진주의자
+836. caution [Day21-836] 조심, 주의; 주의를 주다
+837. persist [Day21-837] 고집하다, 지속하다
+838. reverse [Day21-838] 역, 반대; 역의, 반대의; 뒤바꾸다
+839. cattle [Day21-839] (집합적) 소
+840. therapy [Day21-840] 치료, 요법
+841. experience [Day22-841] 경험, 체험; 경험하다
+842. strategy [Day22-842] 전략
+843. attract [Day22-843] (주의, 흥미 등을) 끌다
+844. hence [Day22-844] 그러므로, 지금부터
+845. architecture [Day22-845] 건축, 건축물
+846. territory [Day22-846] 영토, 영역
+847. wilderness [Day22-847] 황무지, 황야
+848. category [Day22-848] 범주
+849. funeral [Day22-849] 장례식; 장례의
+850. prefer [Day22-850] 선호하다
+851. outcome [Day22-851] 결과
+852. humiliation [Day22-852] 창피함, 굴욕
+853. ban [Day22-853] 금지하다; 금지
+854. flush [Day22-854] (얼굴이) 붉어지다, 물이 쏟아져 나오다
+855. omit [Day22-855] 생략하다, 빼다
+856. despair [Day22-856] 절망; 절망하다
+857. alert [Day22-857] 기민한, 경계하는; 경계(태세); 경고하다
+858. compact [Day22-858] 소형의, 조밀한; 꽉 채우다
+859. likewise [Day22-859] 마찬가지로, 게다가
+860. astonish [Day22-860] 놀라게 하다
+861. panic [Day22-861] 갑작스런 공포, 공황; 공황적인
+862. optimistic [Day22-862] 낙관적인, 낙천적인
+863. murder [Day22-863] 살인; 살인하다
+864. fundamental [Day22-864] 근본적인, 기본적인; 근본
+865. loyal [Day22-865] 충성스러운, 성실한
+866. humid [Day22-866] (날씨가) 습기 있는, 눅눅한
+867. pretend [Day22-867] ~인 척하다, 주장하다
+868. graduate [Day22-868] 졸업하다; 졸업생, 대학원 학생
+869. delicate [Day22-869] 섬세한
+870. inflate [Day22-870] 부풀리다, 과자아다, (물가 등을) 인상하다
+871. adequate [Day22-871] 적당한
+872. physician [Day22-872] 의사, 내과 의사
+873. joint [Day22-873] 공동의, 연합의; 이음매, 관절
+874. via [Day22-874] ~을 거쳐서(경유해서), ~에 의하여
+875. passage [Day22-875] 통로, 통과, (인용문의) 한 절
+876. vessel [Day22-876] (물건을 담는) 용기, 배, 선박, 혈관
+877. restore [Day22-877] 회복하다, 복구하다, 돌려주다
+878. passive [Day22-878] 수동적인, 수동형의
+879. marble [Day22-879] 대리석, 구슬; 대리석의
+880. classify [Day22-880] 분류하다
+881. prepare [Day23-881] 준비하다
+882. transaction [Day23-882] 거래, 처리
+883. sufficient [Day23-883] 충분한
+884. stable [Day23-884] 안정된; 마구간
+885. concern [Day23-885] 관련되다, 걱정하게 하다; 걱정, 관심사
+886. sympathy [Day23-886] 동정, 공감
+887. principal [Day23-887] 주요한, 제1의; (단체의) 장, 주역
+888. by-product [Day23-888] 부산물
+889. anxiety [Day23-889] 걱정, 불안, 열망
+890. edible [Day23-890] 먹을 수 있는, 식용의
+891. federal [Day23-891] 연방의, 연합의
+892. suffer [Day23-892] 고통 받다, 겪다
+893. trivial [Day23-893] 사소한
+894. tablet [Day23-894] 정제, 알야, (평평한) 판
+895. trade [Day23-895] 교환하다; 무역
+896. liquid [Day23-896] 액체; 액체의
+897. contend [Day23-897] 싸우다, 주장하다, 경쟁하다
+898. anticipate [Day23-898] 예상하다, 기대하다
+899. outlook [Day23-899] 전망, 조망
+900. desert [Day23-900] 사막; 사막의, 불모의; 버리다, 도주하다
+901. infinite [Day23-901] 무한한
+902. roam [Day23-902] 배회하다, 돌아다니다
+903. decent [Day23-903] 제대로 된, 품위 있는
+904. behalf [Day23-904] 이익, 자기편
+905. distortion [Day23-905] 왜곡, 찌그러뜨림
+906. bud [Day23-906] 싹; 싹트다
+907. symbolic [Day23-907] 상징적인
+908. municipal [Day23-908] 지방(자치제)의, 시의
+909. phenomenon [Day23-909] 현상, 사건, 비범한 인물
+910. devote [Day23-910] (노력, 시간 등을) 바치다
+911. peasant [Day23-911] 농민, 소작농
+912. diminish [Day23-912] 감소하다
+913. jealous [Day23-913] 질투하는
+914. exclude [Day23-914] 배제하다, 제외하다
+915. flexible [Day23-915] 융통성 있는, 유연한
+916. tenant [Day23-916] 세입자, 주민
+917. worthwhile [Day23-917] ~할 가치가 있는
+918. pavement [Day23-918] 보도, 포장도로
+919. nominate [Day23-919] (후보자로) 지명(추천)하다, 임명하다
+920. sacred [Day23-920] 신성한, 성스러운
+921. support [Day24-921] 지지하다, 받치다, 부양하다; 지지, 지탱함, 부양
+922. revise [Day24-922] 개정하다
+923. suggest [Day24-923] 제안하다, 암시하다
+924. control [Day24-924] 지배하다, 제어하다; 지배, 제어
+925. mammal [Day24-925] 포유동물
+926. internal [Day24-926] 내부의
+927. resent [Day24-927] 분개하다, 화를 내다
+928. abrupt [Day24-928] 갑작스러운
+929. diverse [Day24-929] 다른, 다양한
+930. refine [Day24-930] 정제하다, 개선하다
+931. dynamic [Day24-931] 동적인, 역학의
+932. nerve [Day24-932] 신경
+933. prompt [Day24-933] 즉각적인, 신속한; 촉구하다, 자극하다
+934. suspend [Day24-934] 매달다, 중지하다
+935. industry [Day24-935] 산업, 공업
+936. iceberg [Day24-936] 빙산
+937. monetary [Day24-937] 화폐의
+938. superb [Day24-938] 최그이, 훌륭한
+939. gloom [Day24-939] 어둠, 우울
+940. distraction [Day24-940] 주의 산만, (정신을) 산만하게 하는 것
+941. collapse [Day24-941] 무너지다, 붕괴하다; 붕괴
+942. trigger [Day24-942] 촉발하다, 유발하다; 방아쇠, 계기
+943. martial [Day24-943] 전쟁의, 군대의
+944. monologue [Day24-944] 독백
+945. deliberate [Day24-945] 의도적인, 신중한; 숙고하다
+946. plot [Day24-946] 줄거리, 음모; 음모를 꾸미다
+947. rod [Day24-947] 막대기, 회초리
+948. partial [Day24-948] 부분적인
+949. mutual [Day24-949] 서로의, 공통의
+950. priceless [Day24-950] 대단히 귀중한
+951. fate [Day24-951] 운명
+952. pursue [Day24-952] 추구하다, 쫓다
+953. Atlantic [Day24-953] 대서양; 대서양의
+954. weird [Day24-954] 이상한, 기묘한
+955. booth [Day24-955] 칸막이한 공간, 부스, 노점
+956. prescribe [Day24-956] 규정하다, (약을) 처방하다
+957. erupt [Day24-957] 분출하다, 폭발하다
+958. insult [Day24-958] 모욕하다; 모욕
+959. gaze [Day24-959] 뚫어지게 보다, 응시하다
+960. supreme [Day24-960] 최고의
+961. context [Day25-961] 전후 관계, 맥락, 문맥
+962. complete [Day25-962] 완전한, 완벽한, 완료된; 완료하다
+963. race [Day25-963] 경주[경쟁]하다, 질주하다; 경주, 경쟁, 인종
+964. dominate [Day25-964] 지배하다
+965. vehicle [Day25-965] 탈것, 운송 수단
+966. complain [Day25-966] 불평하다, 항의하다
+967. brochure [Day25-967] 소책자, 브로셔
+968. force [Day25-968] 힘, 영향력; 강요하다
+969. nest [Day25-969] 둥지, 보금자리; 둥지를 틀다
+970. gain [Day25-970] 얻다; 이익
+971. curriculum [Day25-971] 교육 과정, 커리큘럼
+972. sew [Day25-972] 꿰메다, 바느질하다
+973. masculine [Day25-973] 남자의, 남자다운
+974. frown [Day25-974] 눈살을 찌푸리다; 찡그린 얼굴
+975. astound [Day25-975] 놀라게 하다
+976. dictator [Day25-976] 독재자, 구술하는 사람
+977. assessment [Day25-977] 평가, 판단
+978. crucial [Day25-978] 중대한, 결정적인
+979. paralysis [Day25-979] 마비
+980. deck [Day25-980] 갑판
+981. cheer [Day25-981] 환호, 갈채; 환호[성원]하다
+982. miserable [Day25-982] 비참한, 불쌍한
+983. tease [Day25-983] 괴롭히다, 약올리다
+984. aggressive [Day25-984] 공격적인, 적극적인
+985. cure [Day25-985] 치료하다, 회복하다; 치유, 회복
+986. attribute [Day25-986] ~의 결과로 여기다; 속성
+987. foster [Day25-987] 육성하다, 촉진시키다; 수양의, 위탁의
+988. psychologist [Day25-988] 심리학자
+989. postpone [Day25-989] 연기하다, 뒤로 미루다
+990. rob [Day25-990] 훔치다, 강탈하다
+991. abuse [Day25-991] 남용, 욕설, 학대; 남용하다, 학대하다
+992. unemployed [Day25-992] 실업의, 실직한
+993. breakdown [Day25-993] 고장, 쇠약
+994. disguise [Day25-994] 변장하다, 숨기다; 변장, 은폐
+995. blueprint [Day25-995] 청사진
+996. rear [Day25-996] 뒤; 뒤의, 후방의; 기르다
+997. output [Day25-997] 생산(량), 산출(량)
+998. sermon [Day25-998] 설교
+999. sprout [Day25-999] 싹이 트다, 자라나다; 싹
+1000. tin [Day25-1000] 양철, 주석
+1001. reform [Day26-1001] 개혁; 개혁하다
+1002. deal [Day26-1002] 다루다, 대처하다; 거래
+1003. recruit [Day26-1003] 모집하다, 징집하다; 신병, 신입 사원
+1004. maintain [Day26-1004] 유지하다, 지지하다
+1005. workshop [Day26-1005] 워크숍, 작업장, 연구 집회
+1006. patient [Day26-1006] 환자; 인내심 있는
+1007. convention [Day26-1007] 집회, 총회, 관습
+1008. devastate [Day26-1008] 황폐시키다
+1009. reap [Day26-1009] 수확하다
+1010. overlook [Day26-1010] 간과하다, 너그럽게 봐주다, 내려다보다
+1011. deliver [Day26-1011] 배달하다, 전달하다
+1012. reject [Day26-1012] 거부하다, 거절하다
+1013. nourish [Day26-1013] 영양분을 주다, 기르다
+1014. bay [Day26-1014] 만(灣)
+1015. stun [Day26-1015] 놀라게 하다, 기절시키다
+1016. particular [Day26-1016] 특정한, 개개의; 사항, 상세
+1017. bulletin [Day26-1017] 게시, 게시물
+1018. fluid [Day26-1018] 유동체(액체, 기체의 총칭); 유동체의
+1019. affair [Day26-1019] 사건, 일
+1020. dawn [Day26-1020] 새벽; 이해되기 시작하다, 날이 새다
+1021. hostile [Day26-1021] 적대적인
+1022. characteristic [Day26-1022] 특징, 특색; 독특한, 특징적인
+1023. respect [Day26-1023] 존중하다; 존경, 관련
+1024. await [Day26-1024] 기다리다
+1025. concrete [Day26-1025] 구체적인; 콘크리트
+1026. lease [Day26-1026] 임대; 임대하다
+1027. raciak [Day26-1027] 인종의
+1028. variable [Day26-1028] 변수; 변하기 쉬운, 변덕스러운
+1029. satisfy [Day26-1029] 만족시키다, 충족시키다
+1030. rule [Day26-1030] 지배, 규칙; 지배하다, 통치하다
+1031. perserverance [Day26-1031] 인내심
+1032. fatal [Day26-1032] 치명적인
+1033. remove [Day26-1033] 제거하다
+1034. invert [Day26-1034] 거꾸로 하다
+1035. tension [Day26-1035] 긴장, 불안; 긴장시키다
+1036. reign [Day26-1036] 통치; 통치하다
+1037. crack [Day26-1037] 갈라진 틈; 금 가다
+1038. startle [Day26-1038] 깜짝 놀라게 하다
+1039. discourage [Day26-1039] 낙담시키다, 단념시키다
+1040. compensate [Day26-1040] 보상하다
+1041. convert [Day27-1041] 전환하다, 바꾸다
+1042. strike [Day27-1042] 치다, (머릿속에) 떠오르다
+1043. suppress [Day27-1043] 억압하다, 참다
+1044. core [Day27-1044] 핵심; 핵심의
+1045. contribute [Day27-1045] 공헌하다
+1046. spear [Day27-1046] 창
+1047. renowned [Day27-1047] 유명한, 명성 있는
+1048. era [Day27-1048] 시대
+1049. withdraw [Day27-1049] 철수시키다, 철회하다, (돈을) 인출하다
+1050. immigrate [Day27-1050] (타국에서) 이주하다
+1051. dignity [Day27-1051] 존업
+1052. notify [Day27-1052] 통지하다, 알리다
+1053. animate [Day27-1053] 생기 있게 하다, 고무하다; 살아 있는
+1054. prevent [Day27-1054] 막다, 예방하다
+1055. bilingual [Day27-1055] 2개 국어의
+1056. mischief [Day27-1056] 장난, 해악
+1057. discriminate [Day27-1057] 구별하다, 차별하다
+1058. exemplify [Day27-1058] 예시하다, ~의 좋은 예가 되다
+1059. adhere [Day27-1059] 고수하다, 충실하다, 집착하다
+1060. judge [Day27-1060] 판단하다, 재판관
+1061. peculiar [Day27-1061] 독특한
+1062. sake [Day27-1062] 위함, 목적
+1063. choke [Day27-1063] 질식시키다, 숨이 막히다
+1064. folktale [Day27-1064] 민간 설화, 전설
+1065. simultaneously [Day27-1065] 동시에
+1066. range [Day27-1066] 범위; 정렬시키다
+1067. groom [Day27-1067] 신랑
+1068. supernatural [Day27-1068] 초자연적인
+1069. tender [Day27-1069] 부드러운; 입찰하다; 입찰
+1070. instinct [Day27-1070] 본능
+1071. gigantic [Day27-1071] 거대한
+1072. meditate [Day27-1072] 명상하다
+1073. mow [Day27-1073] (풀을) 베다
+1074. evolve [Day27-1074] 진화하다, 발전하다
+1075. chase [Day27-1075] 쫓다, 추저가다
+1076. afflict [Day27-1076] 괴롭히다
+1077. literate [Day27-1077] 읽고 쓸 수 있는
+1078. coherent [Day27-1078] 통일성 잇는, 조리 있는
+1079. intolerable [Day27-1079] 참을 수 없는
+1080. fountain [Day27-1080] 분수, 근원
+1081. bold [Day28-1081] 대담한, 선이 굵은
+1082. compliment [Day28-1082] 칭찬; 칭찬하다
+1083. summit [Day28-1083] 꼭대기, 정상
+1084. troop [Day28-1084] 무리, 떼, 군대, 군사
+1085. alter [Day28-1085] 바꾸다, 변경하다
+1086. conceive [Day28-1086] 생각해 내다, ~을 마음에 그리다
+1087. durability [Day28-1087] 내구성
+1088. destroy [Day28-1088] 파괴하다
+1089. shallow [Day28-1089] 얕은, 얇은, 피상적인, 천박한
+1090. face [Day28-1090] 직면하다; 얼굴, 표면
+1091. promote [Day28-1091] 증진하다, 승진시키다
+1092. weep [Day28-1092] 울다
+1093. grasp [Day28-1093] 붙잡다, 이해하다; 꽉 쥐기, 이해
+1094. overall [Day28-1094] 전반적인, 전체의; 작업복
+1095. superstition [Day28-1095] 미신
+1096. colony [Day28-1096] 식민지, 공동체, 군생
+1097. absurd [Day28-1097] 불합리한, 우스꽝스러운
+1098. dormitory [Day28-1098] 기숙사
+1099. conduct [Day28-1099] 수행하다, 실시하다; 행위, 안내
+1100. prone [Day28-1100] ~하는 경향이 있는
+1101. conceal [Day28-1101] 숨기다
+1102. retreat [Day28-1102] 후퇴하다, 물러서다; 퇴각, 후퇴
+1103. compulsive [Day28-1103] 강제적인, 강박의
+1104. clinic [Day28-1104] 전문 병원, 개인 병원
+1105. banner [Day28-1105] 깃발, 현수막
+1106. formula [Day28-1106] 만들어 내다, 공식화하다
+1107. vow [Day28-1107] 맹세; 맹세하다
+1108. malnutrition [Day28-1108] 영양실조
+1109. relate [Day28-1109] 관련시키다, 관련이 있다
+1110. undergo [Day28-1110] 겪다
+1111. boast [Day28-1111] 자랑하다, 떠벌리다
+1112. neutral [Day28-1112] 중립의, 공평한
+1113. stain [Day28-1113] 얼룩; 얼룩지게 하다
+1114. incentive [Day28-1114] 자극, 장려책, 동기; 격려하는
+1115. float [Day28-1115] 뜨다, 떠다니다; 부유물
+1116. tendency [Day28-1116] 경향, 추세
+1117. applause [Day28-1117] 박수갈채
+1118. wrestle [Day28-1118] 싸우다, (일과) 씨름하다, 레슬링하다
+1119. sensation [Day28-1119] 감각, 느낌, 대사건 (센세이션)
+1120. Confucian [Day28-1120] 공자의, 유교의
+1121. draft [Day29-1121] 원고, 초안; 초안을 그리다
+1122. crude [Day29-1122] 가공하지 않은, 조잡한
+1123. supplement [Day29-1123] 보충; 보충하다
+1124. velocity [Day29-1124] 속도
+1125. tame [Day29-1125] 길들이다; 길들여진
+1126. molecule [Day29-1126] 분자
+1127. manage [Day29-1127] ~을 잘 해내다, 다루다
+1128. dismay [Day29-1128] 실망시키다, 낙담시키다; 걱정, 실망
+1129. diagnose [Day29-1129] 진단하다
+1130. adapt [Day29-1130] 적응하다, 적응시키다
+1131. reservoir [Day29-1131] 저장소, 저수지
+1132. conform [Day29-1132] 순응하다, 일치하다
+1133. spacious [Day29-1133] 넓은, 훤히 트인
+1134. weave [Day29-1134] 엮다, 짜다
+1135. boundary [Day29-1135] 경계, 경계선
+1136. motive [Day29-1136] 동기 (행동의 원인)
+1137. prominent [Day29-1137] 현저한, 저명한
+1138. inferior [Day29-1138] 열등한
+1139. rigid [Day29-1139] 엄격한, 융통성이 없는
+1140. archaeology [Day29-1140] 고고학
+1141. subtract [Day29-1141] 빼다
+1142. impulse [Day29-1142] 충동, 추진
+1143. utmost [Day29-1143] 최대한의; 최대한도
+1144. proficient [Day29-1144] 숙달된
+1145. accumulate [Day29-1145] 모으다, 축적하다
+1146. embody [Day29-1146] 구현하다, 구체화하다
+1147. equity [Day29-1147] 공평
+1148. violate [Day29-1148] 위반하다, 침해하다
+1149. ambitious [Day29-1149] 야심 있는
+1150. intact [Day29-1150] 온전한, 손상되지 않은
+1151. borrow [Day29-1151] 빌리다
+1152. attend [Day29-1152] 출석하다, 보살피다
+1153. trim [Day29-1153] 다듬다, 잘라내다, 장식하다
+1154. navigate [Day29-1154] 길을 찾다, 항해(비행)하다
+1155. tray [Day29-1155] 쟁반
+1156. consist [Day29-1156] (부분, 요소로) 이루어지다
+1157. ceremony [Day29-1157] 의식, 식, 의례
+1158. attack [Day29-1158] 공격하다; 공격
+1159. confine [Day29-1159] 제한하다, 가두다; 한계
+1160. dispatch [Day29-1160] 급파하다, 발송하다; 급파, 발송
+1161. diameter [Day30-1161] 지름, 직경
+1162. anecdote [Day30-1162] 일화, 비화
+1163. propriety [Day30-1163] 적절성, 예의바름
+1164. blame [Day30-1164] 비난하다, ~의 탓으로 돌리다; 비난
+1165. earn [Day30-1165] (평판을) 얻다. 벌다
+1166. pledge [Day30-1166] 약속, 맹세; 약속하다, 맹세하다
+1167. cost [Day30-1167] (비용이) 들다; 비용, 대가
+1168. geology [Day30-1168] 지질학
+1169. detect [Day30-1169] 발견하다, 감지하다
+1170. temperate [Day30-1170] (기후가) 온화한, 절제하는
+1171. soar [Day30-1171] 높이 치솟다
+1172. mock [Day30-1172] 조롱하다; 가짜의
+1173. disclose [Day30-1173] 드러내다, 폭로하다
+1174. exhibit [Day30-1174] 전시하다, 보여주다; 전시, 전시품
+1175. symptom [Day30-1175] 증상
+1176. invent [Day30-1176] 발명하다
+1177. awkward [Day30-1177] 어색한, 서투른
+1178. grind [Day30-1178] 갈다, 빻다
+1179. expose [Day30-1179] 드러내다, (비밀을) 폭로하다, 노출시키다
+1180. closet [Day30-1180] 벽장
+1181. damp [Day30-1181] 축축한; 습기
+1182. script [Day30-1182] 손으로 쓰기, 대본
+1183. possiility [Day30-1183] 가능성, 가망
+1184. discuss [Day30-1184] 토론하다
+1185. sibling [Day30-1185] 형제자매, 동기
+1186. lay [Day30-1186] (물건을) 놓다, (알을) 낳다
+1187. flourish [Day30-1187] 번영하다, 번창하다
+1188. discharge [Day30-1188] 배출, 내보냄, 방전; 배출하다, 내보내다
+1189. thorough [Day30-1189] 철저한
+1190. undertake [Day30-1190] 수행하다, (일을) 떠맡다, 착수하다
+1191. panel [Day30-1191] 토론자단, 패널, 넓은 직사각형의 합판
+1192. linguistic [Day30-1192] 언어의, 언어학의
+1193. remedy [Day30-1193] 치료, 요법
+1194. feed [Day30-1194] 먹이를 주다, 부양하다
+1195. sophomore [Day30-1195] (대학.고등학교의) 2학년생
+1196. remind [Day30-1196] 상기시키다
+1197. sole [Day30-1197] 유일한
+1198. pillar [Day30-1198] 기둥
+1199. explode [Day30-1199] 폭발하다
+1200. illusion [Day30-1200] 환상, 착각
+1201. regret [Day31-1201] 후회하다, 한탄한다; 유감, 후회
+1202. submit [Day31-1202] 복종시키다, 복종하다, 제출하다
+1203. divine [Day31-1203] 신의, 신성한
+1204. revenue [Day31-1204] 수입, 수익
+1205. corrupt [Day31-1205] 부정한, 부패한; 타락시키다
+1206. separate [Day31-1206] 분리하다
+1207. factual [Day31-1207] 실제의
+1208. swamp [Day31-1208] 늪지
+1209. expedition [Day31-1209] 탐험(대)
+1210. abnormal [Day31-1210] 비정상적인
+1211. storage [Day31-1211] 저장, 저장고
+1212. revive [Day31-1212] 되살아나다
+1213. consistent [Day31-1213] 일관된, 모순이 없는
+1214. motion [Day31-1214] 운동, 움직임; 몸짓으로 지시[신호]하다
+1215. patent [Day31-1215] 특허, 특허권; ~의 특허를 얻다
+1216. virtue [Day31-1216] 미덕
+1217. deadline [Day31-1217] 마감 시간, 최종 기한
+1218. equator [Day31-1218] 적도
+1219. cognitive [Day31-1219] 인식의, 인지력 있는
+1220. hinder [Day31-1220] 방해하다
+1221. humble [Day31-1221] 겸손한, 비천한
+1222. bounce [Day31-1222] (공이) 튀다. 뛰어오르다
+1223. imprison [Day31-1223] 투옥하다
+1224. enlist [Day31-1224] (군인을) 모집하다, 도움을 얻다
+1225. hygiene [Day31-1225] 위생, 위생학
+1226. upcoming [Day31-1226] 다가오는
+1227. trace [Day31-1227] 흔적; 흔적을 쫓다
+1228. pulse [Day31-1228] 맥박
+1229. locate [Day31-1229] ~에 위치하다, (위치를) 찾아내다
+1230. controversy [Day31-1230] 논란, 논쟁
+1231. flattery [Day31-1231] 아첨
+1232. regard [Day31-1232] ~으로 여기다; 관계, 고려
+1233. convenience [Day31-1233] 편의, 편리
+1234. carbon [Day31-1234] 탄소
+1235. rush [Day31-1235] 돌진하다, 갑자기 일어나다
+1236. contaminate [Day31-1236] 오염시키다
+1237. external [Day31-1237] 외부의
+1238. herd [Day31-1238] 짐승의 떼
+1239. allocate [Day31-1239] 할당하다, 배분하다
+1240. gorgeous [Day31-1240] 아주 멋진, 화려한
+1241. confess [Day32-1241] 고백하다
+1242. subjective [Day32-1242] 주관적인, 주격의
+1243. casual [Day32-1243] 우연한, 무심결의, 격식을 차리지 않는
+1244. acknowledge [Day32-1244] 인정하다
+1245. accord [Day32-1245] 일치하다; 일치, 협정
+1246. immense [Day32-1246] 막대한
+1247. extract [Day32-1247] 추출하다; 추출물
+1248. sewage [Day32-1248] 하수
+1249. reconciliation [Day32-1249] 화해
+1250. explore [Day32-1250] 탐험[탐사]하다
+1251. warrant [Day32-1251] 보증, 영장; 보증하다
+1252. complement [Day32-1252] 보완하다; 보충물
+1253. ceramic [Day32-1253] 도자기; 도자기의
+1254. license [Day32-1254] 면허, 인가; 면허[인가]를 내주다
+1255. emerge [Day32-1255] 나타나다, 드러나다
+1256. halt [Day32-1256] 정지, 일시 멈춤; 정지하다, 정지시키다
+1257. pierce [Day32-1257] 꿰뚫다, ~에 구멍을 뚫다
+1258. ponder [Day32-1258] 심사숙고하다
+1259. burglar [Day32-1259] (주거 침입) 강도
+1260. stroke [Day32-1260] 뇌졸중, 강타
+1261. lottery [Day32-1261] 복권, 추첨
+1262. certificate [Day32-1262] 증명서
+1263. transplant [Day32-1263] 이식; 이식하다
+1264. cluster [Day32-1264] 무리, (과일.꽃의) 송이, 성단
+1265. plea [Day32-1265] 탄원, 간청, 변명
+1266. derive [Day32-1266] 끌어내다, ~에서 비롯되다
+1267. plague [Day32-1267] 전염병
+1268. ultrasound [Day32-1268] 초음파
+1269. deluxe [Day32-1269] 호화로운, 사치스러운
+1270. convey [Day32-1270] 전달하다, 나르다
+1271. depth [Day32-1271] 깊이
+1272. evaporate [Day32-1272] 증발하다
+1273. lame [Day32-1273] 절름발이의
+1274. intelligence [Day32-1274] 지능, 지성
+1275. sour [Day32-1275] 신맛이 나는
+1276. repetitive [Day32-1276] 반복성의
+1277. oppress [Day32-1277] 억압하다
+1278. leftover [Day32-1278] 나머지의, 남은; 남은 음식
+1279. embrace [Day32-1279] 포옹; 포옹하다, 받아들이다
+1280. blade [Day32-1280] 칼날
+1281. abundant [Day33-1281] 풍부한
+1282. duplicate [Day33-1282] 복제품; 이중으로 하다, 복제하다
+1283. spoil [Day33-1283] 망치다, 상하게 하다, 버릇없게 키우다
+1284. altitude [Day33-1284] 고도, 높이
+1285. glimpse [Day33-1285] 흘긋 봄; 흘긋 보다, 깨닫다
+1286. blend [Day33-1286] 혼합; 혼합하다
+1287. swell [Day33-1287] 부풀다; 팽창
+1288. grief [Day33-1288] 큰 슬픔
+1289. beverage [Day33-1289] 음료
+1290. warrior [Day33-1290] 용사
+1291. shrub [Day33-1291] 관목
+1292. slice [Day33-1292] 얇은 조각; 얇게 썰다
+1293. exotic [Day33-1293] 이국적인
+1294. arrogant [Day33-1294] 거만한
+1295. vanish [Day33-1295] 사라지다
+1296. outbreak [Day33-1296] (전쟁.질병 등의)발발, 폭동
+1297. predominant [Day33-1297] 뛰어난, 우세한
+1298. cozy [Day33-1298] 아늑한
+1299. recommend [Day33-1299] 추천하다
+1300. auction [Day33-1300] 경매; 경매에 부치다
+1301. obsess [Day33-1301] 강박 관념을 갖다, (망상이) 사로잡다
+1302. suitor [Day33-1302] 소송인, 구혼자
+1303. rational [Day33-1303] 이성적인, 합리적인
+1304. discreet [Day33-1304] 분별 있는, 사려 깊은
+1305. pioneer [Day33-1305] 개척자; 개척자의; 개척하다
+1306. assert [Day33-1306] 주장하다, 행사하다
+1307. undo [Day33-1307] 원상태로 돌리다, (매듭을) 풀다
+1308. inevitable [Day33-1308] 피할 수 없는
+1309. elaborate [Day33-1309] 정교한, 공들인
+1310. toss [Day33-1310] 던지다
+1311. retain [Day33-1311] 유지[보유]하다
+1312. maximize [Day33-1312] 최대화하다, 최대한으로 활용하다
+1313. buildup [Day33-1313] 축적
+1314. machinery [Day33-1314] (집합적) 기계
+1315. sacrifice [Day33-1315] 희생하다, 희생시키다; 희생, 제물
+1316. auditorium [Day33-1316] 강당
+1317. linger [Day33-1317] 오래 머물다, 계속되다
+1318. neglect [Day33-1318] 무시하다; 소홀, 무시
+1319. feedback [Day33-1319] 반응, 피드백
+1320. radioactive [Day33-1320] 방사성의
+1321. impair [Day34-1321] 손상시키다
+1322. metaphor [Day34-1322] 은유, 은유법
+1323. dispense [Day34-1323] 나누어 주다, 내놓다
+1324. bruise [Day34-1324] 타박상, 멍; 타박상을 입히다
+1325. attorney [Day34-1325] 변호사
+1326. sanitation [Day34-1326] 위생
+1327. heredity [Day34-1327] 유전, 유전 형질
+1328. naïve [Day34-1328] 순진한
+1329. shed [Day34-1329] 떨구다, 흘리다, 발산하다
+1330. metropolitan [Day34-1330] 수도권의, 대도시의
+1331. shield [Day34-1331] 방패, 보호물; 보호하다
+1332. ecology [Day34-1332] 생태학
+1333. record [Day34-1333] 기록하다, 녹음하다; 기록, 증언
+1334. expel [Day34-1334] 쫓아내다
+1335. plow [Day34-1335] 쟁기; 쟁기질하다
+1336. prolong [Day34-1336] 연장하다
+1337. fluent [Day34-1337] 유창한
+1338. margin [Day34-1338] 가장자리
+1339. induce [Day34-1339] 유도하다, 설득하다
+1340. interior [Day34-1340] 내부, 내부의
+1341. ornament [Day34-1341] 장식; 장식하다
+1342. probe [Day34-1342] 조사하다; 탐사선
+1343. vibrate [Day34-1343] 진동하다, 흔들다
+1344. speculate [Day34-1344] 사색하다, 투기하다
+1345. versus [Day34-1345] ~대, ~와 대비하여
+1346. pregnant [Day34-1346] 임신한
+1347. epidemic [Day34-1347] 전염병, 유행병
+1348. precede [Day34-1348] ~에 앞서다, 먼저 일어나다
+1349. breathtaking [Day34-1349] 아슬아슬한, 숨 막히는
+1350. foundation [Day34-1350] 기초, 토대, 재단
+1351. stimulate [Day34-1351] 자극하다, 고무하다
+1352. fabric [Day34-1352] 구조, 조직, 직물
+1353. overturn [Day34-1353] 전복시키다, 전복
+1354. ripe [Day34-1354] 익은
+1355. framework [Day34-1355] 뼈대, 틀, 체제
+1356. urgent [Day34-1356] 긴급한, 다급한
+1357. settle [Day34-1357] 정착하다, 정착시키다, 결정하다
+1358. conflict [Day34-1358] 충돌하다; 갈등, 충돌
+1359. vapor [Day34-1359] 증기; 증발하다
+1360. tuition [Day34-1360] 수업료
+1361. literature [Day35-1361] 문학, 문예, 문헌
+1362. loop [Day35-1362] 고리
+1363. quote [Day35-1363] 인용하다
+1364. inhale [Day35-1364] (숨을) 들이쉬다
+1365. prospect [Day35-1365] 가능성, 전망
+1366. anchor [Day35-1366] 닻, 앵커; 닻을 내리다
+1367. reference [Day35-1367] 참조, 참고, 언급
+1368. compound [Day35-1368] 화합물; 합성의; 혼합하다
+1369. withstand [Day35-1369] 견디다
+1370. implement [Day35-1370] 도구; 실행하다
+1371. anonymous [Day35-1371] 익명의
+1372. collide [Day35-1372] 충돌하다
+1373. memorial [Day35-1373] 기념물, 기념관
+1374. vacant [Day35-1374] 빈, 비어 있는
+1375. technical [Day35-1375] 기술[기법]의, 전문적인
+1376. thrill [Day35-1376] 스릴, 전율; 감동[흥분]시키다
+1377. wander [Day35-1377] (정처 없이) 돌아다니다; 유랑, 방랑
+1378. proportion [Day35-1378] 비율, 부분
+1379. antibiotic [Day35-1379] 항생 물질
+1380. overtake [Day35-1380] 따라잡다
+1381. resemble [Day35-1381] 닮다, 비슷[유사]하다
+1382. orchard [Day35-1382] 과수원
+1383. compassion [Day35-1383] 연민, 동정
+1384. preoccupation [Day35-1384] 몰두, 집착, 선취
+1385. paste [Day35-1385] 풀, 반죽; 풀칠하다, 붙이다
+1386. provoke [Day35-1386] 선동하다, 자극하다
+1387. wicked [Day35-1387] 사악한
+1388. sprain [Day35-1388] (발목.손목 등을) 삐다
+1389. sequence [Day35-1389] 순서, 결과, 연속
+1390. stool [Day35-1390] (등받이가 없는) 의자, 변기
+1391. disrupt [Day35-1391] ~을 혼란에 빠뜨리다, 방해하다
+1392. solitary [Day35-1392] 혼자의, 외로운, 고독한
+1393. bury [Day35-1393] 파묻다
+1394. rust [Day35-1394] 녹; 녹슬다, 녹이 슬게 하다
+1395. fad [Day35-1395] 일시적 유행
+1396. referee [Day35-1396] 심판; 심판하다
+1397. sector [Day35-1397] 분야, 지역, 부채꼴
+1398. boost [Day35-1398] 상승, 밀어올림; 밀어올리다
+1399. gymnastics [Day35-1399] 체육, 체조
+1400. gross [Day35-1400] 엄청난, 총합의; 총합; ~의 총이익을 올리다
+1401. last [Day36-1401] 계속하다; 끈기
+1402. tariff [Day36-1402] 관세; 관세를 부과하다
+1403. beloved [Day36-1403] 사랑스러운
+1404. lyric [Day36-1404] 노래 가사, 서정시; 서정적인
+1405. yeast [Day36-1405] 효모; 발효하다
+1406. skyscraper [Day36-1406] 마천루, 고층 건물
+1407. inquire [Day36-1407] 묻다, 조사하다
+1408. spade [Day36-1408] 삽
+1409. vacuum [Day36-1409] 진공, 진공청소기; 진공청소기로 청소하다
+1410. migrate [Day36-1410] 이동하다, 이주하다
+1411. spectacle [Day36-1411] 광경
+1412. surplus [Day36-1412] 과잉, 나머지; 과잉의, 나머지의
+1413. simulate [Day36-1413] 가장하다, 모의 실험[훈련]하다
+1414. integration [Day36-1414] 통합, (수학) 적분
+1415. hypothesis [Day36-1415] 가설
+1416. affirm [Day36-1416] 단언하다
+1417. fortress [Day36-1417] (대규모의) 요새
+1418. reed [Day36-1418] 갈대; 갈대의
+1419. cue [Day36-1419] 단서; 신호
+1420. mole [Day36-1420] 사마귀, 점
+1421. divide [Day36-1421] 나누다, 분리하다; 분할
+1422. inborn [Day36-1422] 타고난
+1423. overlap [Day36-1423] 겹치다; 중복
+1424. fatigue [Day36-1424] 피로; 피곤하게 하다
+1425. clone [Day36-1425] 복제 생물, 클론; 복제하다
+1426. peel [Day36-1426] ~의 껍질을 벗기다; 껍질
+1427. ease [Day36-1427] 진정시키다; 편함, 용이함
+1428. overcome [Day36-1428] 압도하다, 극복하다
+1429. fund [Day36-1429] 기금; 자금을 제공하다
+1430. bias [Day36-1430] 편견
+1431. vaccine [Day36-1431] 백신, 바이러스 예방 프로그램
+1432. tread [Day36-1432] 밟다, 걷다; 밟음
+1433. vomit [Day36-1433] 토하다
+1434. prophecy [Day36-1434] 예언
+1435. correspond [Day36-1435] 일치하다, 서신 왕래하다
+1436. cling [Day36-1436] 달라붙다, 집착하다
+1437. mutation [Day36-1437] 돌연변이, 변화
+1438. obscure [Day36-1438] 불분명한, 이해하기 어려운, 무명의
+1439. tyrant [Day36-1439] 폭군, 전제 군주
+1440. odd [Day36-1440] 이상한, 홀수의
+1441. intriguing [Day37-1441] 아주 흥미로운
+1442. restrain [Day37-1442] 억제하다, 구속하다
+1443. bundle [Day37-1443] 묶음, 꾸러미
+1444. enclose [Day37-1444] 동봉하다, 에워싸다
+1445. insert [Day37-1445] 삽입하다
+1446. keen [Day37-1446] 날카로운, 예민한
+1447. constrict [Day37-1447] 죄다, 위축시키다
+1448. aid [Day37-1448] 돕다; 도움, 조력
+1449. reputation [Day37-1449] 평판, 명성
+1450. measurement [Day37-1450] 측정, 측량, 치수
+1451. orginate [Day37-1451] 시작되다, 비롯하다
+1452. flour [Day37-1452] 밀가루
+1453. manipulate [Day37-1453] 조종하다, 조작하다
+1454. experiment [Day37-1454] 실험; 실험하다
+1455. patriot [Day37-1455] 애국자
+1456. interchange [Day37-1456] 교환, 교차점; 교환하다
+1457. intuitive [Day37-1457] 직관적인, 직관에 의한
+1458. garment [Day37-1458] 의복
+1459. spontaneous [Day37-1459] 자발적인, 자연히 일어나는
+1460. vertical [Day37-1460] 수직의
+1461. testify [Day37-1461] 검증하다, 증명하다, 증언하다
+1462. mentor [Day37-1462] 조언자
+1463. vivid [Day37-1463] 생생한
+1464. pasture [Day37-1464] 목초지, 목장
+1465. crust [Day37-1465] 껍질, 지각
+1466. comprehend [Day37-1466] 이해하다, 포함하다
+1467. plunge [Day37-1467] 뛰어들다, 던져 넣다
+1468. nasty [Day37-1468] 더러운, 불쾌한
+1469. appreciate [Day37-1469] 이해하다, 감상하다, 고맙게 생각하다
+1470. emigrate [Day37-1470] (타국으로) 이주하다
+1471. deed [Day37-1471] 행위, 업적
+1472. skinny [Day37-1472] 피골이 상접한, 마른
+1473. grill [Day37-1473] 석쇠; 석쇠로 굽다, 심문하다
+1474. canal [Day37-1474] 수로, 운하
+1475. curse [Day37-1475] 저주; 저주하다
+1476. adverse [Day37-1476] 거스르는. 반대의, 부정적인
+1477. censorship [Day37-1477] 검열
+1478. forehead [Day37-1478] 이마
+1479. appetite [Day37-1479] 식욕, 욕망, 욕구
+1480. flaw [Day37-1480] 결점, 흠
+1481. outgoing [Day38-1481] 외향적인
+1482. verbal [Day38-1482] 말의, 구두의
+1483. liberate [Day38-1483] 해방시키다, 자유롭게 하다
+1484. segregation [Day38-1484] 인종 차별, 분리
+1485. advance [Day38-1485] 나아가게 하다, 진척시키다; 전진
+1486. contemplate [Day38-1486] ~을 숙고하다, 응시하다
+1487. underlying [Day38-1487] 밑에 놓인, 기초를 이루는
+1488. academic [Day38-1488] 학문적인, 학구적인
+1489. stem [Day38-1489] 생기다, 일어나다; 줄기, 대
+1490. irrigation [Day38-1490] 관개
+1491. consecutive [Day38-1491] 연속적인, 일관된
+1492. superficial [Day38-1492] 표면상의, 피상적인
+1493. refuge [Day38-1493] 피난, 피난처, 위안
+1494. swear [Day38-1494] 맹세하다, 욕하다
+1495. allergy [Day38-1495] 알레르기
+1496. norm [Day38-1496] 규범, 기준, 표준
+1497. endeavor [Day38-1497] 노력; 노력하다
+1498. erect [Day38-1498] 세우다; 똑바로 선
+1499. feminine [Day38-1499] 여성의, 여성스러운
+1500. drowsy [Day38-1500] 졸리는
+1501. inspect [Day38-1501] 검사하다, 점검하다
+1502. carriage [Day38-1502] 마차, 탈것
+1503. primitive [Day38-1503] 원시의, 초기의, 미개의
+1504. compress [Day38-1504] 압축하다
+1505. govern [Day38-1505] 통치하다, 지배(좌우)하다
+1506. cemetery [Day38-1506] 공동묘지
+1507. shatter [Day38-1507] 산산이 부서지다; 파편
+1508. exaggerate [Day38-1508] 과장하다, 과장해서 말하다
+1509. random [Day38-1509] 무작위의, 임의의
+1510. feast [Day38-1510] 즐겁게(기쁘게) 하다; 축제(일), 잔치
+1511. commemorate [Day38-1511] 기념하다
+1512. steep [Day38-1512] 가파른, 경사가 급한
+1513. multitask [Day38-1513] 다중작업을 하다
+1514. toxic [Day38-1514] 유독한, 중독의
+1515. stare [Day38-1515] 응시하다, 노려보다
+1516. chronic [Day38-1516] 만성적인, 장기간의
+1517. designate [Day38-1517] 지정하다, 가리키다
+1518. dramatic [Day38-1518] 연극의, 극적인
+1519. intense [Day38-1519] 강렬한
+1520. propaganda [Day38-1520] 선전 활동, 선전
+1521. numerous [Day39-1521] 다수의, 수많은
+1522. shiver [Day39-1522] 떨림; 떨다
+1523. retarded [Day39-1523] (정서, 지능, 학력) 발달이 뒤진
+1524. ongoing [Day39-1524] 계속되는, 진행 중인
+1525. mention [Day39-1525] 언급하다; 언급
+1526. executive [Day39-1526] 집행의, 경영의; 임원, 경영진
+1527. chaos [Day39-1527] 혼돈, 무질서
+1528. microscope [Day39-1528] 현미경
+1529. belonging [Day39-1529] 소유물, 소지품
+1530. vulnerable [Day39-1530] 취약한, 상처 입기 쉬운
+1531. implication [Day39-1531] 함축, 암시
+1532. alley [Day39-1532] 오솔길, 골목길
+1533. authentic [Day39-1533] 진짜의, 진정한
+1534. compel [Day39-1534] 강요하다, ~하게 만들다
+1535. trasition [Day39-1535] 변천, 과도기
+1536. index [Day39-1536] 지수, 색인
+1537. incline [Day39-1537] 내키게 하다, 기울이다; 경사
+1538. attain [Day39-1538] 달성하다
+1539. innate [Day39-1539] 천부적인, 본질적인
+1540. ingenuity [Day39-1540] 솜씨, 독창력
+1541. upset [Day39-1541] 마음이 상한, 당황한; 뒤엎다; 전복
+1542. stretch [Day39-1542] 늘이다, 뻗다; 신축성
+1543. seize [Day39-1543] 붙잡다, 이해하다
+1544. screw [Day39-1544] 나사; 나사로 고정하다
+1545. savage [Day39-1545] 야만적인, 잔인한; 야만인
+1546. province [Day39-1546] 지방, (광역 행정 구역으로서의) 도, 분야
+1547. coordinate [Day39-1547] 조정하다; 동등한
+1548. deficient [Day39-1548] 부족한, 불완전한
+1549. privilege [Day39-1549] 특권; 특권을 주다
+1550. preview [Day39-1550] 미리 보기, 예고편, 시사회
+1551. equivalent [Day39-1551] 동등한, 상당하는
+1552. shelter [Day39-1552] 피난하다, 보호하다; 피난처
+1553. throughout [Day39-1553] (장소) 도처에, (시간) 처음부터 끝까지
+1554. outlaw [Day39-1554] 금짐하다, 법적으로 무효화하다; 무법자
+1555. squeeze [Day39-1555] 짜내다
+1556. breakthrough [Day39-1556] 비약적 발전, 돌파구
+1557. consent [Day39-1557] 동의, 허락; 동의하다
+1558. orphan [Day39-1558] 고아
+1559. negotiate [Day39-1559] 협상하다
+1560. nuisance [Day39-1560] 귀찮은 사람, 성가신 것
+1561. recipe [Day40-1561] 조리법, 비법
+1562. deceive [Day40-1562] 속이다
+1563. sweep [Day40-1563] 휩쓸다, 청소하다
+1564. profile [Day40-1564] 옆모습, 인물 소개
+1565. enterprise [Day40-1565] 기업, 사업
+1566. successive [Day40-1566] 연속되는, 상속의
+1567. paradox [Day40-1567] 역설, 패러독스
+1568. surppass [Day40-1568] 능가하다
+1569. correlation [Day40-1569] 상관관계, 상호 관련
+1570. magnitude [Day40-1570] 거대함, 중요성, (지진) 진도
+1571. aesthetics [Day40-1571] 미학
+1572. earnest [Day40-1572] 진지한; 진심
+1573. tremble [Day40-1573] 떨다
+1574. slaughter [Day40-1574] 도사라다; 도살, 대학살
+1575. surrender [Day40-1575] 넘겨주다, 포기하다, 항복하다
+1576. philosophy [Day40-1576] 철학
+1577. deplete [Day40-1577] 고갈시키다, 격감시키다
+1578. admire [Day40-1578] 감탄하다, 존경하다
+1579. starvation [Day40-1579] 아사, 기아, 궁핍
+1580. summon [Day40-1580] 소집하다, 소환하다
+1581. afford [Day40-1581] ~할 여유가 있다
+1582. blunt [Day40-1582] 무뚝뚝한, 퉁명스러운, 둔감한, 무딘
+1583. sprint [Day40-1583] 단거리 경주; 전력 질주하다
+1584. passerby [Day40-1584] 통행인, 지나가는 사람
+1585. tense [Day40-1585] 팽팽한, 긴장한; 긴장시키다
+1586. boil [Day40-1586] 끓다, 삶다
+1587. timber [Day40-1587] 목재
+1588. collaborate [Day40-1588] 협려가다
+1589. stane [Day40-1589] 서 있는 자세, 태도
+1590. blow [Day40-1590] 불다, 바람에 날리다
+1591. ballot [Day40-1591] 투표, 투표용지; 투표하다
+1592. division [Day40-1592] 분할, 나누기, (대학의) 핫부, (군대의) 사단
+1593. acquaintance [Day40-1593] 아는 사이, 교제
+1594. amplify [Day40-1594] 확대하다, 증폭시키다
+1595. contradict [Day40-1595] 부정하다, 반박하다, 모순되다
+1596. burst [Day40-1596] 터뜨리다; 파열, 폭발
+1597. cast [Day40-1597] 내던지다, (빛을) 발하다
+1598. falsify [Day40-1598] 잘못을 입증하다
+1599. psychic [Day40-1599] 초능력이 있는, 초자연적인; 무단, 영매
+1600. paddle [Day40-1600] 노; 노를 젓다
+1601. steer [Day41-1601] 조종하다, 인도하다
+1602. affection [Day41-1602] 애정, 감정
+1603. bid [Day41-1603] 말하다, 명령하다, 입찰하다; 입찰
+1604. compost [Day41-1604] 혼합물, 퇴비
+1605. temperament [Day41-1605] 기질, 성질
+1606. rent [Day41-1606] 임대하다; 집세
+1607. shred [Day41-1607] 갈기갈기 찢다, 째다
+1608. unpredictable [Day41-1608] 예측할 수 없는
+1609. tribute [Day41-1609] 감사(존경)의 표시, 증정물, 진상품
+1610. artery [Day41-1610] 동맥, 간선 도로
+1611. inherent [Day41-1611] 내재하는, 타고난, 고유의
+1612. harass [Day41-1612] 괴롭히다, 희롱하다, 침략하다
+1613. narrative [Day41-1613] (실제의) 이야기, 서술; 이야기의
+1614. assemble [Day41-1614] 모으다, 조립하다, 소집하다
+1615. spike [Day41-1615] 대못; 대못을 박다
+1616. sneak [Day41-1616] 살금살금 움직이다, 몰래 움직이다
+1617. sophisticated [Day41-1617] 세련된, 정교한
+1618. handle [Day41-1618] 다루다
+1619. enlightenment [Day41-1619] 계몽, 개화, 깨달음
+1620. cosmetic [Day41-1620] 화장품; 미용의
+1621. gracious [Day41-1621] 상냥한, 우아한
+1622. aspire [Day41-1622] 열망하다, 동경하다
+1623. obstruct [Day41-1623] 막다 방해하다
+1624. patrol [Day41-1624] 순찰, 순찰병; 순찰하다
+1625. accelerate [Day41-1625] 가속하다, 촉진하다
+1626. heatstroke [Day41-1626] 일사병, 열사병
+1627. oval [Day41-1627] 달걀 모양의, 타원형의; 타원체
+1628. veteran [Day41-1628] 경험이 많은; 베테랑, 퇴역 군인
+1629. trail [Day41-1629] 오솔길, 자국
+1630. vocation [Day41-1630] 직업, 천직
+1631. vegetarian [Day41-1631] 채식주의자; 채식주의자의, 채식의
+1632. decode [Day41-1632] (암호를) 해독하다
+1633. fellow [Day41-1633] 사나이, 동료; 동료의
+1634. mandate [Day41-1634] 명령하다, 위임하다
+1635. perish [Day41-1635] 죽다, 소멸하다
+1636. inseparable [Day41-1636] 불가분의, 떼어낼 수 없는
+1637. domain [Day41-1637] 영역, 영토, 분야
+1638. statesman [Day41-1638] 정치가
+1639. connotation [Day41-1639] 함축, 내포
+1640. stereotype [Day41-1640] 인습, 고정관념, 연판 인쇄
+1641. hollow [Day42-1641] 속이 빈, 오목한; 움푹한 곳
+1642. structural [Day42-1642] 구조(상)의, 조직(상)의
+1643. mortgage [Day42-1643] 저당, 주택 융자, (담보) 대출
+1644. inject [Day42-1644] 주사하다, 도입하다
+1645. crisis [Day42-1645] 위기, 중대 국면
+1646. latter [Day42-1646] 나중 쪽의, 후자의
+1647. illuminate [Day42-1647] 밝게 비추다, 계몽하다, 설명하다
+1648. mimic [Day42-1648] 모방하다; 흉내를 잘 내는, 모조의
+1649. unearth [Day42-1649] 발굴하다, 발견하다
+1650. wail [Day42-1650] 울부짖다; 울부짖음
+1651. shudder [Day42-1651] 떨다, 몸서리치다
+1652. stride [Day42-1652] 성큼성큼 걷다; 성큼성큼 걷기, 진보
+1653. applicant [Day42-1653] 신청자, 지원자
+1654. disprove [Day42-1654] 오류를 증명하다, 논박하다
+1655. disturb [Day42-1655] 방해하다, 어지럽히다, 혼란케 하다
+1656. hemisphere [Day42-1656] 반구체, (지구, 천체의) 반구
+1657. recur [Day42-1657] 재발하다, 되풀이하다
+1658. elastic [Day42-1658] 탄력 있는, 융통성 있는
+1659. counterpart [Day42-1659] 상대, 대응하는 것(사람)
+1660. stubborn [Day42-1660] 완고한, 고집이 센
+1661. suicide [Day42-1661] 자살
+1662. lure [Day42-1662] 유횩하다; 매력
+1663. underprivileged [Day42-1663] 권리가 적은, 혜택받지 못한
+1664. morale [Day42-1664] 사기, 의욕
+1665. examine [Day42-1665] 검사하다, 진찰하다
+1666. compromise [Day42-1666] 타협하다; 타협
+1667. foremost [Day42-1667] 주요한, 으뜸가는
+1668. precaution [Day42-1668] 조심, 예방 조치
+1669. torture [Day42-1669] 고문; 고문하다
+1670. entrust [Day42-1670] 위임하다, 위탁하다
+1671. sway [Day42-1671] 흔들림; 흔들리다
+1672. religious [Day42-1672] 종교(상)의, 종교적인
+1673. obligation [Day42-1673] 의무, 계약, 채무
+1674. pest [Day42-1674] 해충, 역병, 귀찮은 것
+1675. subdue [Day42-1675] 정복하다, 진압하다, 완화하다
+1676. incorporate [Day42-1676] 법인회사로 만들다, 통합시키다
+1677. regime [Day42-1677] 정권, 제도
+1678. terminate [Day42-1678] 끝내다, 종결짓다
+1679. rebel [Day42-1679] 반역자; 반역을 일으키다
+1680. meanwhile [Day42-1680] 한편, 그 동안에
+1681. folklore [Day43-1681] 민속, 민속 신앙, 신화
+1682. vast [Day43-1682] 막대한, 방대한
+1683. preliminary [Day43-1683] 예비의, 임시의; 예선, 사전 준비
+1684. theft [Day43-1684] 도둑질, (야구) 도루
+1685. painkiller [Day43-1685] 진통제
+1686. amend [Day43-1686] 수정하다, 고치다
+1687. recess [Day43-1687] 휴식, 휴업, 구석진 곳
+1688. exploit [Day43-1688] (부당하게) 이용하다, 착취하다; 위업
+1689. autonomy [Day43-1689] 자치, 자율
+1690. outfit [Day43-1690] 옷(복장), 장비; 공급하다, 준비하다
+1691. mourn [Day43-1691] 슬퍼하다, 애도하다
+1692. evoke [Day43-1692] 일깨우다, 이글어 내다
+1693. burden [Day43-1693] 짐, 부담; ~에게 짐을 지우다
+1694. latitude [Day43-1694] 위도, 위선
+1695. patch [Day43-1695] 헝겊 조각, 좁은 땅; 헝겊 조각을 붙이다
+1696. maternal [Day43-1696] 어머니의, 모계의, 모국어의
+1697. pharmacy [Day43-1697] 약국, 약학
+1698. marine [Day43-1698] 해양의, 바다의
+1699. prestigious [Day43-1699] 명성이 있는, 고급의, 일류의
+1700. friction [Day43-1700] 마찰, 의견 충돌
+1701. defend [Day43-1701] 방어하다, 수비하다
+1702. fraud [Day43-1702] 사기, 속임, 사기꾼
+1703. easygoing [Day43-1703] 태평스러운, 안이한
+1704. insomnia [Day43-1704] 불면증
+1705. intermediate [Day43-1705] 중간의; 중간물
+1706. transport [Day43-1706] 수송(운송)하다; 수송
+1707. paradigm [Day43-1707] 패러다임, 이론적 틀
+1708. charge [Day43-1708] 요금을 청구하다, 채우다
+1709. rapid [Day43-1709] 빠른, 신속한
+1710. premature [Day43-1710] 조숙한, 조산한, 시기상조의
+1711. pollute [Day43-1711] 오염시키다, 더럽히다
+1712. altruism [Day43-1712] 이타주의
+1713. fiber [Day43-1713] 섬유(질)
+1714. irony [Day43-1714] 반어법, 아이러니
+1715. spectator [Day43-1715] 관객, 구경꾼
+1716. medieval [Day43-1716] 중세의
+1717. analogy [Day43-1717] 윹, 비슷함
+1718. sntch [Day43-1718] 잡아채다, 날치기하다
+1719. anthropology [Day43-1719] 인류학
+1720. outline [Day43-1720] 개요를 말하다, 윤곽을 보여 주다; 개요
+1721. slogan [Day44-1721] 선전 문구, 슬로건
+1722. composure [Day44-1722] 침착, 평정
+1723. incurable [Day44-1723] 불치의, 구제 불능의; 불치 환자
+1724. parallel [Day44-1724] 평행의, 유사한; 평행선; 유사하다
+1725. indulge [Day44-1725] 탐닉하다, 충족시키다, 제멋대로 하게 하다
+1726. meadow [Day44-1726] 목초지, 초원
+1727. venture [Day44-1727] 모험하다; 모험
+1728. deflect [Day44-1728] 빗나가다, 빗나가게 하다, 막다
+1729. adorable [Day44-1729] 귀여운, 사랑스러운
+1730. complacent [Day44-1730] (스스로) 만족해하는, 현실에 안주하는
+1731. explicit [Day44-1731] 명백한, 분명한
+1732. sturdy [Day44-1732] 견고한, 강건한
+1733. primate [Day44-1733] 영장류
+1734. patron [Day44-1734] 후원자, 단골 손님, 고객
+1735. endure [Day44-1735] 참다, 인내하다, 견디다
+1736. manifest [Day44-1736] 명백하게 하다, 증명하다; 명백한
+1737. imperial [Day44-1737] 제국의, 황제의
+1738. duration [Day44-1738] 지속, 지속 기간
+1739. populate [Day44-1739] 거주시키다
+1740. frugal [Day44-1740] 검소한, 절약하는
+1741. registration [Day44-1741] 기재, 등록
+1742. rejoice [Day44-1742] 크게 기뻐하다
+1743. comprise [Day44-1743] 포함핟, 구성하다
+1744. textile [Day44-1744] 직물의, 방직의; 직물
+1745. lurk [Day44-1745] 숨다, 잠복하다
+1746. humanity [Day44-1746] 인류, 인간성, 인간애
+1747. approximate [Day44-1747] (수량 ed이) ~에 가까어지다; 대략의
+1748. revenge [Day44-1748] 복수; 복수하다
+1749. sarcastic [Day44-1749] 비꼬는, 풍자적인
+1750. terrain [Day44-1750] 지형, 지역, 분야, 범위
+1751. toll [Day44-1751] 사용세, 통행료; 요금으로 징수하다
+1752. warfare [Day44-1752] 전쟁, 교전 상태
+1753. mortal [Day44-1753] 죽을 운명의, 치명적인
+1754. spouse [Day44-1754] 배우자
+1755. crispy [Day44-1755] 바삭바삭한, 부서지기 쉬운
+1756. statistical [Day44-1756] 통계적인, 통계(학)상의
+1757. rubbish [Day44-1757] 쓰레기, 폐기물
+1758. stimulus [Day44-1758] 자극, 격려
+1759. clumsy [Day44-1759] 어색한, 서투른
+1760. subsequent [Day44-1760] 그 후의, ~에 이어 일어나는
+1761. relevant [Day45-1761] 관련된, 적절한
+1762. predator [Day45-1762] 포식자, 약탈자, 육식 동물
+1763. drain [Day45-1763] 물을 빼내다, 소모시키다
+1764. countless [Day45-1764] 셀 수 없는, 무수한
+1765. condense [Day45-1765] 농축하다, 요약하다
+1766. post [Day45-1766] (벽 따위에) 붙이다; 우편
+1767. poise [Day45-1767] 균형을 잡다; 균형, 평정
+1768. disciple [Day45-1768] 제자, 문하생
+1769. gust [Day45-1769] 돌풍, 질풍
+1770. collective [Day45-1770] 지밥적인, 집단적인; 집단
+1771. scope [Day45-1771] (고ㅓㅏㄴ찰, 활동의) 범위, 시야; 조사하다
+1772. compatible [Day45-1772] 양립할 수 있는, 모순이 없는
+1773. border [Day45-1773] 가장자리, 국경; 접하다
+1774. frontier [Day45-1774] 국경; 국경의, 최첨단의
+1775. withhold [Day45-1775] 억누르다, 억제하다, 보류하다
+1776. verdict [Day45-1776] 판결, 결정
+1777. stall [Day45-1777] 마구간, 우리, 핑계; 핑계를 대다
+1778. apparatus [Day45-1778] 장치, 기구, 조직
+1779. hail [Day45-1779] 싸락눈, 우박; 우박이 내리다
+1780. outburst [Day45-1780] 분출, 폭발
+1781. vanity [Day45-1781] 허영심, 허무함
+1782. firsthand [Day45-1782] 직접, 바로; 직접의
+1783. obesity [Day45-1783] (병적인) 비만, 비대
+1784. dilemma [Day45-1784] 진퇴양난, 딜레마, 궁지
+1785. render [Day45-1785] ~이 되게 하다, 주다, 표현하다
+1786. indispensable [Day45-1786] 필수 불가결한; 없어서는 안 될 것
+1787. outdated [Day45-1787] 시대에 뒤진, 구식의
+1788. bother [Day45-1788] 일부러 ~하다, 괴롭히다
+1789. counteract [Day45-1789] (효력을) 중화시키다, 약화시키다
+1790. static [Day45-1790] 정적인, 고정된
+1791. sustain [Day45-1791] 지탱하다, 유지하다
+1792. posture [Day45-1792] 태도, 자세
+1793. discourse [Day45-1793] 담화, 강연
+1794. bribe [Day45-1794] 뇌물; 뇌물을 주다
+1795. juggle [Day45-1795] 잘 처리하다, 저글링하다
+1796. perspiration [Day45-1796] 땀, 노력
+1797. retention [Day45-1797] 보유, 기억(력)
+1798. valiant [Day45-1798] 용감한, 용맹스런
+1799. distress [Day45-1799] 고민, 고통; ~을 괴롭히다
+1800. nursery [Day45-1800] 육아실, 탁아소, 양성소
+1801. encircle [Day46-1801] 에워싸다, 둘러싸다
+1802. notion [Day46-1802] 개념, 의견
+1803. disgust [Day46-1803] 혐오감; 역겹게 하다
+1804. fragment [Day46-1804] 일부분, 부서진 조각
+1805. oversee [Day46-1805] 감독하다, 감시하다
+1806. creep [Day46-1806] 기다, 얽히다; 포복, 서행
+1807. clarify [Day46-1807] 명백히 하다
+1808. contagious [Day46-1808] 전염성의, 감염성의
+1809. deterioration [Day46-1809] 악화, 하락
+1810. currency [Day46-1810] 통화, 통용
+1811. janitor [Day46-1811] 문지기, 관리인, 잡역부
+1812. blush [Day46-1812] 얼굴을 붉히다, 부끄러워하다
+1813. intervene [Day46-1813] 사이에 끼어들다, 개입하다, 방해하다
+1814. nomad [Day46-1814] 유목민, 방랑자
+1815. cuisine [Day46-1815] (독특한) 요리, 요리법
+1816. dare [Day46-1816] 감히 ~하다
+1817. solvent [Day46-1817] 용해력이 있는, 지불 능력이 있는; 용제
+1818. cultivate [Day46-1818] 경작하다, 양성하다, 계발하다
+1819. ascent [Day46-1819] 상승, 오름
+1820. advocate [Day46-1820] 옹호자, 지지자; 지지하다
+1821. spur [Day46-1821] 자극, 고무; 박차를 가하다
+1822. discern [Day46-1822] 식별하다, 분별하다, ~을 인식하다
+1823. scheme [Day46-1823] 계획, 체계; 계획하다
+1824. weigh [Day46-1824] 무게를 달다
+1825. publicity [Day46-1825] 널리 알려짐, 명성, 광고, 선전
+1826. declare [Day46-1826] 선언하다
+1827. brisk [Day46-1827] 활발한, 번창하는, 상쾌한
+1828. exile [Day46-1828] 망명, 망명자; 망명시키다
+1829. whisper [Day46-1829] 속삭이다; 속삭임
+1830. fling [Day46-1830] 내던지다, 돌진하다
+1831. deviation [Day46-1831] 변경, 일탈
+1832. dissolve [Day46-1832] 용해하다, 해산하다, 해소하다
+1833. constraint [Day46-1833] 강제, 압박, 거북스러움
+1834. itch [Day46-1834] 가려움; 가렵다
+1835. unanimous [Day46-1835] 만장일치의, 합의의
+1836. delude [Day46-1836] 속이다, 착각하게 하다
+1837. dehydrate [Day46-1837] 탈수하다, 건조시키다
+1838. underneath [Day46-1838] ~의 아래에, 밑에
+1839. metabolism [Day46-1839] 물질대사, 신진대사
+1840. appoint [Day46-1840] 임명[지명]하다, (시간, 장소를) 정하다
+1841. pinch [Day47-1841] ~을 꼬집다, 집다, 괴롭히다
+1842. punctual [Day47-1842] 시간을 지키는, 기한을 지키는
+1843. arbitrary [Day47-1843] 임의적인, 독단적인
+1844. catastrophe [Day47-1844] 대참사, 큰 재앙
+1845. exert [Day47-1845] (힘, 지식 등을) 쓰다, 발휘하다
+1846. aviate [Day47-1846] 비행하다, (비행기를) 조종하다
+1847. headquaters [Day47-1847] 본부 (단수 취급)
+1848. rectangular [Day47-1848] 직사각형의, 직각의
+1849. delegate [Day47-1849] 파견하다; 사절, 대표
+1850. elect [Day47-1850] 선출하다
+1851. thorn [Day47-1851] 가시, 괴로움의 원인
+1852. empathize [Day47-1852] 공감하다, 감정 이입을 하다
+1853. expertize [Day47-1853] 전문 지식[기술]
+1854. renovate [Day47-1854] ~을 새롭게 하다, 수리하다
+1855. wrench [Day47-1855] 렌치 (너트를 죄는 기구), 비틀기; 비틀다
+1856. interval [Day47-1856] 간격, 틈
+1857. degrade [Day47-1857] 저하시키다, 강등시키다, 분해하다
+1858. retort [Day47-1858] 반박, 말대꾸; 반박하다, 말대꾸하다
+1859. asthma [Day47-1859] 천식
+1860. realm [Day47-1860] 왕국, 영역
+1861. segment [Day47-1861] 부분; 분할하다
+1862. coexist [Day47-1862] 공존하다
+1863. hospitality [Day47-1863] 환대, 후한 대접
+1864. estate [Day47-1864] 소유지, 재산
+1865. displace [Day47-1865] 옮겨 놓다, 대신하다, 쫓아내다
+1866. cripple [Day47-1866] ~을 불구로 만들다; 지체 부자유자
+1867. drawback [Day47-1867] 문제점, 장애
+1868. tactics [Day47-1868] 방안, 전술
+1869. dread [Day47-1869] 공포; 무서워하다
+1870. dispute [Day47-1870] 논쟁, 분쟁; 토의하다
+1871. console [Day47-1871] 위로하다
+1872. stack [Day47-1872] 더미, 쌓아올림, (도서관의) 서가; 쌓다
+1873. cynical [Day47-1873] 냉소적인, 비꼬는
+1874. reprove [Day47-1874] 꾸짖다, 책망하다
+1875. verify [Day47-1875] 검증하다, 입증하다
+1876. engross [Day47-1876] 열중하게 하다
+1877. bulk [Day47-1877] 크기, 부피, 대부분
+1878. despise [Day47-1878] 경멸하다
+1879. manuscript [Day47-1879] 손으로 쓴 것, 필사본, 원고
+1880. flee [Day47-1880] 달아나다, 도망치다
+1881. prehistoric [Day48-1881] 선사 시대의
+1882. barrel [Day48-1882] 통, (석유) 1배럴
+1883. predecessor [Day48-1883] 앞서 있었던 것, 선배, 적임자
+1884. alienate [Day48-1884] 소외시키다, 멀리하다
+1885. proclaim [Day48-1885] 선언하다, 증명하다
+1886. subordinate [Day48-1886] 하급의, 부차적인; 하급자; 경시하다
+1887. furnish [Day48-1887] (필요한 것을) 제공하다, 갖추다
+1888. fume [Day48-1888] 연기; 연기나다
+1889. staple [Day48-1889] 주요한, 주요 산물
+1890. dimension [Day48-1890] 크기, 치수, 규모, 차원
+1891. dispersal [Day48-1891] 분산, 확산
+1892. eloquent [Day48-1892] 웅변의, 표현이 풍부한
+1893. innermost [Day48-1893] 가장 깊숙한; 가장 깊은 부분
+1894. hazardous [Day48-1894] 위험한, 모험적인
+1895. skull [Day48-1895] 두개골
+1896. detergent [Day48-1896] 세제
+1897. brutal [Day48-1897] 야만적인, 짐승 같은, 잔혹한
+1898. rash [Day48-1898] 발진, 뾰루지; 무분별한, 성급한
+1899. bypass [Day48-1899] 우회하다; 우회로
+1900. accommodate [Day48-1900] 수용하다, 숙박시키다
+1901. tact [Day48-1901] 재치, 기지
+1902. monotonous [Day48-1902] 단조로운, 지루한
+1903. perpetual [Day48-1903] 영구의, 끊임없는
+1904. eligible [Day48-1904] 적격의; 적임자
+1905. legacy [Day48-1905] 유산
+1906. melancholy [Day48-1906] 우울한; 우울함
+1907. simplicity [Day48-1907] 간단, 단순, 소박
+1908. hierarchy [Day48-1908] 계급(제), 위계
+1909. reside [Day48-1909] 거주하다, 속하다
+1910. enact [Day48-1910] 법제화하다, 제정하다
+1911. burnout [Day48-1911] 극도의 피로, 쇠진, 연소 종료
+1912. legitimate [Day48-1912] 타당한, 정당한, 합법의
+1913. shuffle [Day48-1913] 질질 끌며 걷다, 뒤섞다
+1914. summarize [Day48-1914] 요약하다
+1915. eject [Day48-1915] 쫓아내다, 배출하다
+1916. intersection [Day48-1916] 교차(로), 횡단
+1917. quest [Day48-1917] 탐색, 탐구
+1918. linear [Day48-1918] 직선의, 길이의, 1차(원)의
+1919. landslide [Day48-1919] 산사태, 압도적인 승리
+1920. plausible [Day48-1920] 그럴듯한, 말재주 있는
+1921. endow [Day49-1921] 부여하다, 기부하다
+1922. extrinsic [Day49-1922] 외적인, 외부의
+1923. merge [Day49-1923] 합병하다, 차차 변하다
+1924. frantic [Day49-1924] 광란의, 미친
+1925. moan [Day49-1925] 신음; 신음하다, 불평하다
+1926. merchandise [Day49-1926] (집합적) 상품
+1927. respectively [Day49-1927] 각각, 저마다
+1928. yearn [Day49-1928] 그리워하다, 열망하다
+1929. conviction [Day49-1929] 확정, 유죄 판결
+1930. stout [Day49-1930] 뚱뚱한, (옷 등이) 튼튼한
+1931. reckon [Day49-1931] 세다, 계산하다, 생각하다
+1932. enchant [Day49-1932] 매혹하다, ~에 마법을 걸다
+1933. entail [Day49-1933] 수반하다, 의미하다, 필요로 하다
+1934. demolish [Day49-1934] 파괴하다, 폐지하다
+1935. degenerate [Day49-1935] 퇴보하다, 타락하다
+1936. sentiment [Day49-1936] 감상, 정서
+1937. offspring [Day49-1937] 자식, 새끼, 성과
+1938. detest [Day49-1938] 혐오하다, 미워하다
+1939. tackle [Day49-1939] (일, 문제를) 다루다; 도구, (축구의) 태클
+1940. defy [Day49-1940] 물리치다, (공공연히) 반항하다, 무시하다
+1941. inference [Day49-1941] 추론
+1942. refraction [Day49-1942] (빛, 소리 따위의) 굴절
+1943. dusk [Day49-1943] 땅거미, 어스름
+1944. detach [Day49-1944] 떼어 내다, 분리하다
+1945. antagonist [Day49-1945] 적대자, 라이벌
+1946. thrust [Day49-1946] 밀다, 밀치다
+1947. creed [Day49-1947] 신념, (종교의) 교의
+1948. equate [Day49-1948] 동일시하다, 일치하다
+1949. misplace [Day49-1949] 잘못 두다
+1950. auditory [Day49-1950] 귀의, 청각의
+1951. missionary [Day49-1951] 선교사
+1952. cosmopolitan [Day49-1952] 세계적인, 세계주의의; 세계인, 국제인
+1953. secondhand [Day49-1953] 중고의, 간접적인
+1954. multiple [Day49-1954] 복합적인, 다수의, 다양한; <수학> 배수
+1955. embed [Day49-1955] 깊숙이 박다, 깊이 간직하다
+1956. propel [Day49-1956] 나아가게 하다, 추진하다
+1957. reptile [Day49-1957] 파충류
+1958. erosion [Day49-1958] 부식, 침식
+1959. feat [Day49-1959] 위업, 공적
+1960. utensil [Day49-1960] 가정용품, 기구, 도구
+1961. penetrate [Day50-1961] 침투하다, 꿰뚫다
+1962. intrude [Day50-1962] 방해하다, 침범하다
+1963. notable [Day50-1963] 주목할 만한
+1964. grumble [Day50-1964] 불평하다, 으르렁거리다; 불평
+1965. landfill [Day50-1965] 쓰레기 매립지
+1966. scruntiny [Day50-1966] (면밀한) 조사
+1967. reckless [Day50-1967] 부주의한, 무모한
+1968. synthetic [Day50-1968] <화학> 합성의
+1969. productive [Day50-1969] 생산적인, 다산의
+1970. outset [Day50-1970] 착수, 시작
+1971. peril [Day50-1971] 위험, 위기
+1972. pitfall [Day50-1972] 함정, 위험
+1973. kidnap [Day50-1973] 유괴; 납치하다
+1974. liable [Day50-1974] 책임이 있는, ~할 것 같은, ~하기 쉬운
+1975. insane [Day50-1975] 정신 이상의, 비상식적인
+1976. rage [Day50-1976] 격노
+1977. radius [Day50-1977] 반지름
+1978. hybrid [Day50-1978] 혼합, 잡종
+1979. uncover [Day50-1979] 폭로하다, (비밀 등을) 알아내다
+1980. limb [Day50-1980] 사지, 팔다리
+1981. setback [Day50-1981] 좌절, 차질
+1982. prudent [Day50-1982] 신중한, 빈틈없는
+1983. solidify [Day50-1983] 굳어지다, 굳히다, 확고히 하다
+1984. grudge [Day50-1984] 원한, 유감
+1985. lessen [Day50-1985] 줄(이)다
+1986. tangle [Day50-1986] 얽히게 하다, 혼란시키다
+1987. subsidy [Day50-1987] 보조금, 장려금
+1988. ambiguous [Day50-1988] 애매모호한, 두 가지 뜻으로 해석 가능한
+1989. enthusiasm [Day50-1989] 열광, 열정, 열의
+1990. bankruptcy [Day50-1990] 파산
+1991. pollination [Day50-1991] <식물> 수분 (작용)
+1992. prosper [Day50-1992] 번영하다, 번창하다
+1993. phase [Day50-1993] 단계, 상, 면, 양상
+1994. veterinarian [Day50-1994] 수의사
+1995. counterattack [Day50-1995] 반격, 역습; 반격하다, 역습하다
+1996. cumulative [Day50-1996] 누적되는, 점증적인
+1997. infrastructure [Day50-1997] 사회 기반 시설, (단체 등의) 하부 조직
+1998. wound [Day50-1998] 부상하게 하다; 부상
+1999. discrete [Day50-1999] 분리된, 별개의
+2000. fluctuation [Day50-2000] 변동, 오르내림, 요동`;
+
+    const wordList = fullText.trim().split('\n').reduce((acc, item) => {
+        if (!item.trim()) return acc;
+        const match = item.trim().match(/^\d+\.\s+(.+?)\s+\[(.+?)\]\s+(.+)$/);
+        if(match) {
+            acc.push({ en: match[1].trim(), phonetic: match[2].trim(), ans: match[3].trim() });
+        }
+        return acc;
+    }, []);
+
+    let currentTestWordIdx = 0;
+
+    // ==========================================
+    // 📅 4. 학생 데이터 자동 기록 로직
+    // ==========================================
+    function getTodayKey() {
+        const today = new Date();
+        return `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
+    }
+
+    function recordProgress() {
+        const dateKey = getTodayKey();
+        let history = JSON.parse(localStorage.getItem('surinamu_wordmaster_history')) || {};
+        if (!history[dateKey]) { history[dateKey] = { wordTest: 0 }; }
+        history[dateKey].wordTest++;
+        localStorage.setItem('surinamu_wordmaster_history', JSON.stringify(history));
+    }
+
+    function renderHistory() {
+        const historyList = document.getElementById('history-list');
+        historyList.innerHTML = '';
+        let history = JSON.parse(localStorage.getItem('surinamu_wordmaster_history')) || {};
+        const dates = Object.keys(history).sort((a, b) => new Date(b) - new Date(a));
+        
+        if(dates.length === 0) {
+            historyList.innerHTML = '<p style="color:#A0AEC0; font-weight:bold; margin-top:30px;">아직 학습 기록이 없습니다.<br>단어 테스트를 풀면 이곳에 기록됩니다.</p>';
+            return;
+        }
+
+        dates.forEach(date => {
+            const data = history[date];
+            let stamp = '';
+            if(data.wordTest >= 20) stamp = '<span class="stamp-excellent">참 잘했어요!</span>'; 
+            
+            const displayDate = date.replace(/-/g, '. ');
+            const card = document.createElement('div');
+            card.className = 'history-card';
+            card.innerHTML = `
+                <div class="history-date">${displayDate} ${stamp}</div>
+                <div class="history-stat">📘 단어 테스트: <span style="color:#3182ce;">${data.wordTest}문제</span> 완료</div>
+            `;
+            historyList.appendChild(card);
+        });
+    }
+
+    // ==========================================
+    // 탭 전환 로직
+    // ==========================================
+    function showSection(sectionId, btnElement) {
+        document.querySelectorAll('.section').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.menu-btn').forEach(el => el.classList.remove('active'));
+        document.getElementById(sectionId).classList.add('active');
+        if(btnElement) btnElement.classList.add('active');
+
+        // 오디오 초기화용 (모바일 정책 대응)
+        initAudioContext();
+        comboCount = 0; // 탭 이동시 콤보 리셋
+    }
+
+    // ==========================================
+    // 음성 재생 함수 - iPhone/Safari 영어 음성 우선 선택 개선판
+    // ==========================================
+    let selectedEnglishVoice = null;
+
+    function loadEnglishVoice() {
+        if (!('speechSynthesis' in window)) return;
+
+        const voices = window.speechSynthesis.getVoices() || [];
+        if (!voices.length) return;
+
+        // iPhone/Safari: Samantha, Alex 등 영어 음성을 우선 선택
+        // Android/Chrome: Google US English 등 영어 음성을 우선 선택
+        selectedEnglishVoice =
+            voices.find(v => v.lang === 'en-US' && /samantha|alex|ava|allison|google us english|english united states/i.test(v.name)) ||
+            voices.find(v => v.lang === 'en-US') ||
+            voices.find(v => v.lang && v.lang.toLowerCase().startsWith('en-')) ||
+            voices.find(v => /english/i.test(v.name)) ||
+            null;
+    }
+
+    if ('speechSynthesis' in window) {
+        loadEnglishVoice();
+        window.speechSynthesis.onvoiceschanged = loadEnglishVoice;
+    }
+
+    function speak(text) {
+        if (!('speechSynthesis' in window)) {
+            alert('이 브라우저는 음성 재생을 지원하지 않습니다.');
+            return;
+        }
+
+        // 음성 목록이 늦게 로딩되는 Safari 대응
+        if (!selectedEnglishVoice) loadEnglishVoice();
+
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'en-US';
+        utterance.rate = 0.78;
+        utterance.pitch = 1;
+        utterance.volume = 1;
+
+        if (selectedEnglishVoice) {
+            utterance.voice = selectedEnglishVoice;
+        }
+
+        // iPhone에서 cancel 직후 speak가 씹히는 현상 완화
+        setTimeout(() => {
+            window.speechSynthesis.speak(utterance);
+        }, 80);
+    }
+    
+    function shuffleArray(array) {
+        let newArr = [...array];
+        for (let i = newArr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [newArr[i], newArr[j]] = [newArr[j], newArr[i]];
+        }
+        return newArr;
+    }
+
+    // ==========================================
+    // 1. 단어장 (리스트) 기능
+    // ==========================================
+    function showWordList() {
+        const startNumInput = document.getElementById('listStartNum').value;
+        let startIdx = parseInt(startNumInput) - 1;
+        
+        if (isNaN(startIdx) || startIdx < 0) startIdx = 0;
+        if (startIdx >= wordList.length) startIdx = wordList.length - 1;
+
+        const container = document.getElementById('word-list-container');
+        container.innerHTML = '';
+        const endIdx = Math.min(startIdx + 30, wordList.length);
+        
+        for (let i = startIdx; i < endIdx; i++) {
+            const w = wordList[i];
+            const safeWord = w.en.replace(/'/g, "\\'"); 
+            const item = document.createElement('div');
+            item.className = 'word-list-item';
+            item.innerHTML = `
+                <div class="word-title-container">
+                    <div class="word-list-en">${i + 1}. ${w.en} <span class="word-list-ph">[${w.phonetic}]</span></div>
+                    <button class="list-speak-btn" onclick="speak('${safeWord}')" title="발음 듣기">🔊</button>
+                </div>
+                <div class="word-list-ko">${w.ans}</div>
+            `;
+            container.appendChild(item);
+        }
+        if (startIdx < wordList.length) speak(wordList[startIdx].en);
+    }
+
+    // ==========================================
+    // 2. 단어 테스트 기능
+    // ==========================================
+    let isAnswering = false;
+
+    function loadTestWord() {
+        if(wordList.length === 0) return;
+        isAnswering = false;
+        
+        const currentQ = wordList[currentTestWordIdx];
+        document.getElementById('test-status').innerText = `문제 ${currentTestWordIdx + 1} / ${wordList.length}`;
+        document.getElementById('test-display').innerText = currentQ.en;
+        const optionsDiv = document.getElementById('test-options');
+        optionsDiv.innerHTML = '';
+
+        let options = [{ text: currentQ.ans, correct: true }];
+        let distractors = wordList.filter(w => w.ans !== currentQ.ans);
+        distractors = shuffleArray(distractors);
+
+        for(let i=0; i<3; i++) {
+            if(distractors[i]) options.push({ text: distractors[i].ans, correct: false });
+        }
+        options = shuffleArray(options);
+
+        options.forEach((opt, index) => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerText = `${index + 1}. ${opt.text}`;
+            btn.onclick = function() {
+                if(isAnswering) return;
+                isAnswering = true;
+
+                if(opt.correct) {
+                    btn.classList.add('correct-btn');
+                    playCorrectSFX();
+                    handleCombo(true);
+                    
+                    localCorrectCount++;
+                    updateEvolutionGauge();
+                    recordProgress();
+
+                    setTimeout(() => { nextTestWord(); }, 600); 
+                } else { 
+                    btn.classList.add('wrong-btn');
+                    playWrongSFX();
+                    handleCombo(false);
+
+                    // 틀렸을 때 게이지 초기화 (원하지 않으시면 이 두 줄을 지우시면 됩니다!)
+                    localCorrectCount = 0;
+                    updateEvolutionGauge();
+
+                    setTimeout(() => { isAnswering = false; }, 800);
+                }
+            };
+            optionsDiv.appendChild(btn);
+        });
+        speakTestWord();
+    }
+
+    function speakTestWord() { 
+        speak(wordList[currentTestWordIdx].en); 
+    }
+    
+    function nextTestWord() {
+        if (currentTestWordIdx + 1 < wordList.length) { 
+            currentTestWordIdx++; 
+            loadTestWord(); 
+        } else { 
+            alert('단어 테스트를 모두 완료했습니다! 🎉'); 
+        }
+    }
+    
+    function jumpToTestWord() {
+        const num = parseInt(document.getElementById('testStartNum').value);
+        if (num >= 1 && num <= wordList.length) { 
+            currentTestWordIdx = num - 1; 
+            localCorrectCount = 0;
+            comboCount = 0;
+            updateEvolutionGauge();
+            loadTestWord(); 
+        } else { 
+            alert(`1에서 ${wordList.length} 사이의 번호를 입력하세요.`); 
+        }
+    }
+
+    // ==========================================
+    // 3. 철자쓰기 테스트
+    // ==========================================
+    let spellWords = [];
+    let spellIdx = 0;
+    let spellCorrect = 0;
+    let spellWrong = 0;
+    let spellAnswered = [];
+    let spellHintShown = false;
+
+    function loadSpellTest() {
+        initAudioContext();
+        const startNum = parseInt(document.getElementById('spellStartNum').value) || 1;
+        let startIdx = Math.max(0, startNum - 1);
+        if (startIdx >= wordList.length) startIdx = wordList.length - 1;
+        const endIdx = Math.min(startIdx + 30, wordList.length);
+        spellWords = wordList.slice(startIdx, endIdx);
+        spellIdx = 0;
+        spellCorrect = 0;
+        spellWrong = 0;
+        spellAnswered = new Array(spellWords.length).fill(null);
+        updateSpellScoreBar();
+        renderSpellQuestion();
+    }
+
+    function renderSpellQuestion() {
+        if (spellWords.length === 0) return;
+        const w = spellWords[spellIdx];
+        document.getElementById('spell-progress').innerText = `문제 ${spellIdx + 1} / ${spellWords.length}`;
+        document.getElementById('spell-meaning').innerText = w.ans;
+        document.getElementById('spell-char-hint').innerText = `(${w.en.length}글자)`;
+        document.getElementById('spell-feedback').innerText = '';
+        document.getElementById('spell-feedback').style.color = '';
+        document.getElementById('spell-answer-reveal').innerText = '';
+        const inp = document.getElementById('spell-input');
+        inp.value = '';
+        inp.className = 'spell-input';
+        inp.disabled = false;
+        spellHintShown = false;
+
+        const answered = spellAnswered[spellIdx];
+        if (answered === 'correct') {
+            document.getElementById('spell-feedback').innerText = '✅ 정답!';
+            document.getElementById('spell-feedback').style.color = '#276749';
+            inp.value = w.en;
+            inp.className = 'spell-input spell-ok';
+            inp.disabled = true;
+        } else if (answered === 'wrong') {
+            document.getElementById('spell-feedback').innerText = '❌ 오답';
+            document.getElementById('spell-feedback').style.color = '#C53030';
+            document.getElementById('spell-answer-reveal').innerText = `정답: ${w.en}`;
+            inp.className = 'spell-input spell-fail';
+            inp.disabled = true;
+        }
+        inp.focus();
+    }
+
+    function checkSpell() {
+        if (spellWords.length === 0) return;
+        initAudioContext();
+        const w = spellWords[spellIdx];
+        if (spellAnswered[spellIdx] !== null) {
+            if (spellIdx < spellWords.length - 1) { spellIdx++; renderSpellQuestion(); }
+            return;
+        }
+        const userInput = document.getElementById('spell-input').value.trim().toLowerCase();
+        const cleanCorrect = w.en.toLowerCase().replace(/\(.*?\)/g, '').replace(/\[.*?\]/g, '').trim();
+        const isCorrect = userInput === w.en.toLowerCase() || userInput === cleanCorrect;
+
+        if (isCorrect) {
+            document.getElementById('spell-feedback').innerText = '✅ 정답!';
+            document.getElementById('spell-feedback').style.color = '#276749';
+            document.getElementById('spell-input').className = 'spell-input spell-ok';
+            document.getElementById('spell-input').disabled = true;
+            spellAnswered[spellIdx] = 'correct';
+            spellCorrect++;
+            playCorrectSFX();
+            recordProgress();
+        } else {
+            document.getElementById('spell-feedback').innerText = '❌ 오답!';
+            document.getElementById('spell-feedback').style.color = '#C53030';
+            document.getElementById('spell-input').className = 'spell-input spell-fail';
+            document.getElementById('spell-answer-reveal').innerText = `정답: ${w.en}`;
+            document.getElementById('spell-input').disabled = true;
+            spellAnswered[spellIdx] = 'wrong';
+            spellWrong++;
+            playWrongSFX();
+            speak(w.en);
+        }
+        updateSpellScoreBar();
+
+        if (spellIdx < spellWords.length - 1) {
+            setTimeout(() => { spellIdx++; renderSpellQuestion(); }, 1200);
+        } else {
+            setTimeout(() => {
+                alert(`🎉 철자쓰기 완료!\n정답: ${spellCorrect} / ${spellWords.length}\n오답: ${spellWrong} / ${spellWords.length}`);
+            }, 1200);
+        }
+    }
+
+    function moveSpell(dir) {
+        spellIdx = Math.max(0, Math.min(spellWords.length - 1, spellIdx + dir));
+        renderSpellQuestion();
+    }
+
+    function showSpellHint() {
+        if (spellWords.length === 0 || spellAnswered[spellIdx] !== null) return;
+        if (!spellHintShown) {
+            const w = spellWords[spellIdx];
+            document.getElementById('spell-char-hint').innerText = `첫 글자: "${w.en[0]}"  (${w.en.length}글자)`;
+            spellHintShown = true;
+        }
+    }
+
+    function speakSpellWord() {
+        if (spellWords.length > 0) speak(spellWords[spellIdx].en);
+    }
+
+    function updateSpellScoreBar() {
+        const remain = spellWords.length - spellAnswered.filter(a => a !== null).length;
+        document.getElementById('spell-correct-count').innerText = spellCorrect;
+        document.getElementById('spell-wrong-count').innerText = spellWrong;
+        document.getElementById('spell-remain-count').innerText = remain;
+    }
+
+    // ==========================================
+    // 초기 실행
+    // ==========================================
+    window.onload = function() {
+        showWordList();
+        loadTestWord();
+        loadSpellTest();
+    };
+</script>
+
+</body>
+</html>
